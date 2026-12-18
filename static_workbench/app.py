@@ -220,6 +220,10 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
     def index():
         return FileResponse(web_dir / "index.html")
 
+    @app.get("/battlestar", include_in_schema=False)
+    def battlestar_page():
+        return FileResponse(web_dir / "battlestar.html")
+
     @app.get("/lifestream", include_in_schema=False)
     def lifestream_page():
         return FileResponse(web_dir / "lifestream.html")
