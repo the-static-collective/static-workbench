@@ -135,6 +135,8 @@ jobs:
         run: |
           node --check static_workbench/web/living-lexicon.js
           node --test tests/living_lexicon.test.cjs
+          node scripts/readme-run.cjs check
+          node scripts/readme-run.cjs demo duplicates
 
       - name: webZ native browser script syntax
         run: |
