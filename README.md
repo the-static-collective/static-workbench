@@ -8,6 +8,128 @@ A local-first browser workbench for a dedicated Static Collective Linux machine.
 
 The browser is the desk. The supervisor is the local process boundary. Project-native identities and receipts remain owned by their projects.
 
+## README.run — executable front door
+
+**What are you trying to do?** Start here, then choose HumanTerminal in the local Workbench. The [Living Lexicon](static_workbench/web/living-lexicon.js) owns the executable command vocabulary. The [wiki](docs/wiki/Home.md) explains its boundaries.
+
+If Node.js is already available, these commands require no install or network:
+
+```sh
+node scripts/readme-run.cjs help
+node scripts/readme-run.cjs plan duplicates
+node scripts/readme-run.cjs demo duplicates
+node scripts/readme-run.cjs check
+```
+
+- **help** lists the real registry, aliases, prerequisites and example IDs.
+- **plan ID** interprets one example and returns the plan without executing it.
+- **demo ID** executes a planned example on a fixed in-memory synthetic collection using real SHA-256; no personal files are read.
+- **check** checks every example against the current deterministic interpreter and exits nonzero if its documented expectations drift.
+
+The following examples are both readable documentation and machine-consumed data. Only fenced `human-terminal` JSON blocks are interpreted; ordinary prose, shell examples and arbitrary code blocks are never executed. The interpreter plans or runs only synthetic demonstrations, and does not read user folders, start services or authorize operations. To perform file operations, use the local Workbench UI and its explicit file selection.
+
+### Explore
+
+```human-terminal
+{
+  "id": "first-look",
+  "intent": "What can I do?",
+  "expect": {
+    "status": "help",
+    "steps": []
+  }
+}
+```
+
+### Discover
+
+```human-terminal
+{
+  "id": "inventory",
+  "intent": "Inventory my books",
+  "expect": {
+    "status": "planned",
+    "steps": [
+      "inventory"
+    ],
+    "scope": "books"
+  }
+}
+```
+
+### Compose
+
+```human-terminal
+{
+  "id": "duplicates",
+  "intent": "Find duplicate books",
+  "expect": {
+    "status": "planned",
+    "steps": [
+      "inventory",
+      "hash",
+      "duplicates"
+    ],
+    "scope": "books"
+  }
+}
+```
+
+### Compare
+
+```human-terminal
+{
+  "id": "compare",
+  "intent": "Compare my library",
+  "expect": {
+    "status": "planned",
+    "steps": [
+      "inventory",
+      "hash",
+      "compare"
+    ],
+    "needs": [
+      "files",
+      "reference"
+    ]
+  }
+}
+```
+
+### Understand
+
+```human-terminal
+{
+  "id": "explain",
+  "intent": "What is a hash?",
+  "expect": {
+    "status": "help",
+    "steps": [
+      "inventory",
+      "hash"
+    ]
+  }
+}
+```
+
+### Clarify
+
+```human-terminal
+{
+  "id": "clarify",
+  "intent": "Delete duplicates",
+  "expect": {
+    "status": "clarify",
+    "steps": [
+      "inventory",
+      "hash",
+      "duplicates"
+    ]
+  }
+}
+```
+
+
 ## What v0.2 does
 
 - serves a three-region browser desk at `http://127.0.0.1:13700`
@@ -47,6 +169,10 @@ objects. Room visits and source-linked discoveries survive Workbench restart
 in the existing local ARG SQLite database. This is manual, local-only game
 navigation, not project execution, shared multiplayer, or Full Measure
 admission. See [World Entry play guide](docs/static-arg-world-entry-002.md).
+
+## Human Terminal / Living Lexicon
+
+See the [Human Terminal wiki home and command reference](docs/wiki/Home.md). The local browser legend recognizes natural-language aliases, expands read-only dependencies, and executes only explicitly selected files. APERTURE remains separate.
 
 ## HumanTerminal / APERTURE v0.1
 

@@ -1,0 +1,68 @@
+{
+  "schema": "static.teachme/v1",
+  "repository": "the-static-collective/static-workbench",
+  "purpose": "Local human-facing workspace and deterministic Human Terminal.",
+  "useme": "docs/wiki/Home.md",
+  "capabilities": [
+    {
+      "id": "human-terminal.infer",
+      "summary": "Recognize command aliases and propose dependency plans",
+      "inputs": [
+        "human-intention"
+      ],
+      "outputs": [
+        "operation-plan"
+      ],
+      "effects": [
+        "none"
+      ],
+      "source": "static_workbench/web/living-lexicon.js",
+      "state": "implemented"
+    },
+    {
+      "id": "human-terminal.local-files",
+      "summary": "Inventory, count, fingerprint, compare and find duplicate selected files",
+      "inputs": [
+        "selected-files",
+        "operation-plan"
+      ],
+      "outputs": [
+        "file-report"
+      ],
+      "effects": [
+        "read-selected-files"
+      ],
+      "source": "static_workbench/web/living-lexicon.js",
+      "state": "implemented"
+    },
+    {
+      "id": "readme.demo",
+      "summary": "Run documented examples against synthetic files",
+      "inputs": [
+        "example-id"
+      ],
+      "outputs": [
+        "synthetic-result"
+      ],
+      "effects": [
+        "none"
+      ],
+      "source": "scripts/readme-run.cjs",
+      "state": "candidate"
+    }
+  ],
+  "neighbors": [
+    {
+      "repository": "the-static-collective/CANNON",
+      "relation": "source discovery"
+    },
+    {
+      "repository": "the-static-collective/static-os",
+      "relation": "portable consumer"
+    },
+    {
+      "repository": "the-static-collective/metaCARP",
+      "relation": "prospective composition consumer"
+    }
+  ]
+}

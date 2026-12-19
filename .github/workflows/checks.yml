@@ -131,6 +131,13 @@ jobs:
           node --check static_workbench/web/arg-world.js
           node --check static_workbench/web/doorhouse.js
 
+      - name: Living Lexicon deterministic recipes
+        run: |
+          node --check static_workbench/web/living-lexicon.js
+          node --test tests/living_lexicon.test.cjs
+          node scripts/readme-run.cjs check
+          node scripts/readme-run.cjs demo duplicates
+
       - name: webZ native browser script syntax
         run: |
           node --check static_workbench/web/webz.js
@@ -145,7 +152,7 @@ jobs:
 
   webz_browser:
     name: webZ desktop/mobile browser witness
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
