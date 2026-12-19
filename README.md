@@ -48,6 +48,10 @@ in the existing local ARG SQLite database. This is manual, local-only game
 navigation, not project execution, shared multiplayer, or Full Measure
 admission. See [World Entry play guide](docs/static-arg-world-entry-002.md).
 
+## Human Terminal / Living Lexicon
+
+See the [Human Terminal wiki home and command reference](docs/wiki/Home.md). The local browser legend recognizes natural-language aliases, expands read-only dependencies, and executes only explicitly selected files. APERTURE remains separate.
+
 ## HumanTerminal / APERTURE v0.1
 
 > **Status: ACTIVE / EXPERIMENTAL.** This is a live Workbench development surface and the current HumanTerminal intake frontier. It is intentionally non-canonical: active means we are using and testing it, not that APERTURE/TRIAD has been promoted into ecosystem-wide law.
