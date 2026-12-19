@@ -17,14 +17,16 @@ If Node.js is already available, these commands require no install or network:
 ```sh
 node scripts/readme-run.cjs help
 node scripts/readme-run.cjs plan duplicates
+node scripts/readme-run.cjs demo duplicates
 node scripts/readme-run.cjs check
 ```
 
 - **help** lists the real registry, aliases, prerequisites and example IDs.
 - **plan ID** interprets one example and returns the plan without executing it.
+- **demo ID** executes a planned example on a fixed in-memory synthetic collection using real SHA-256; no personal files are read.
 - **check** checks every example against the current deterministic interpreter and exits nonzero if its documented expectations drift.
 
-The following examples are both readable documentation and machine-consumed data. Only fenced `human-terminal` JSON blocks are interpreted; ordinary prose, shell examples and arbitrary code blocks are never executed. The interpreter plans only, and does not read user folders, start services or authorize operations. To perform file operations, use the local Workbench UI and its explicit file selection.
+The following examples are both readable documentation and machine-consumed data. Only fenced `human-terminal` JSON blocks are interpreted; ordinary prose, shell examples and arbitrary code blocks are never executed. The interpreter plans or runs only synthetic demonstrations, and does not read user folders, start services or authorize operations. To perform file operations, use the local Workbench UI and its explicit file selection.
 
 ### Explore
 
