@@ -496,7 +496,7 @@ function renderApertureHistory() {
       state.apertureCurrent = record;
       state.apertureParentId = record.id;
       const raw = $('#humanterminal-input');
-      if (raw) raw.value = record.raw_text;
+      if (raw) { raw.value = record.raw_text; raw.dispatchEvent(new Event('input')); }
       renderApertureResult(record);
       updateParentLabel();
     });
@@ -532,7 +532,7 @@ async function submitAperture(event) {
 
 function renderHumanTerminal() {
   state.view = 'humanterminal'; syncNav('humanterminal');
-  setWorkspace('HumanTerminal', 'Hold the meanings open');
+  setWorkspace('HumanTerminal', 'What are you trying to do?');
   clear(workspaceBody);
   const template = $('#humanterminal-template');
   workspaceBody.appendChild(template.content.cloneNode(true));
@@ -543,10 +543,12 @@ function renderHumanTerminal() {
     state.apertureCurrent = null;
     $('#humanterminal-input').value = '';
     $('#humanterminal-context').value = '';
+    $('#humanterminal-input').dispatchEvent(new Event('input'));
     updateParentLabel();
     renderApertureResult(null);
   });
   if (state.apertureCurrent) $('#humanterminal-input').value = state.apertureCurrent.raw_text;
+  window.LivingLexicon.mount($('#living-lexicon'), $('#humanterminal-input'));
   updateParentLabel();
   renderApertureResult(state.apertureCurrent);
   renderApertureHistory();
