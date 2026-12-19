@@ -28,3 +28,13 @@ The browser module exports commands, infer, selectFiles, execute and mount. Use 
 Up to 5,000 matching files per collection; SHA-256 operations limit each file to 32 MiB and both collections together to 256 MiB. Comparison is by relative path and content, not title. Empty folder pickers may provide no files. Browser directory selection and secure-context Web Crypto support are required. Use the standalone Python approach for large collections. No model, account, API, deployment, or scheduled job is required. No arbitrary shell, project mutations, or automatic publication.
 
 Run the focused Node test with `node --test tests/living_lexicon.test.cjs`. Run the existing Workbench suite separately with `pytest -q`. Native OS and browser field tests remain to be performed. This Home page is intentionally versioned in the repository; it can seed a native GitHub wiki without losing source history.
+
+## Learn the neighborhood — TEACHME v1
+
+This repository now publishes its own [TEACHME descriptor](../../TEACHME.json). With CANNON and the participating revisions checked out under a common local parent, invoke its source-owned discovery engine:
+
+```sh
+node ~/static/CANNON/scripts/teachme.cjs ~/static static-workbench
+```
+
+The result is a local capability atlas, not an execution or canon grant. Missing descriptors and unavailable checkouts remain visible. See [CANNON USEME](https://github.com/the-static-collective/CANNON/blob/feature/useme-teachme-001/USEME.md) for the standard. No background discovery or duplicate registry is installed. Native contextual menu import is a subsequent adapter step.
