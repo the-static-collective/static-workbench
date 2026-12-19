@@ -2,6 +2,7 @@
 'use strict';
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
+const {createHash}=require('node:crypto');
 const lexicon=require('../static_workbench/web/living-lexicon.js');
 
 function readExamples(markdown) {
@@ -28,16 +29,26 @@ function checkExamples(examples,lexicon){
  });
 }
 
-function main(argv){
+async function demo(example){
+ const plan=lexicon.infer(example.intent);
+ if(plan.status!=='planned')throw Error('This example is explanation or clarification only.');
+ const fixture=(name,body)=>({name,size:Buffer.byteLength(body),body});
+ const primary=[fixture('a.pdf','same'),fixture('b.pdf','same'),fixture('notes.txt','new')];
+ const reference=[fixture('a.pdf','same'),fixture('notes.txt','old'),fixture('missing.pdf','other')];
+ const digest=async file=>createHash('sha256').update(file.body).digest('hex');
+ return {example:example.id,source:'synthetic in-memory fixtures only',plan,result:await lexicon.execute(plan,primary,reference,plan.scope,digest)};
+}
+
+async function main(argv){
  const examples=readExamples(readFileSync(join(__dirname,'..','README.md'),'utf8'));
  const [action='help',id,...extra]=argv;
- if(extra.length||(!['help','plan','check'].includes(action))||(action==='plan'?!id:!!id))throw Error('Usage: node scripts/readme-run.cjs [help | plan ID | check]');
+ if(extra.length||(!['help','plan','demo','check'].includes(action))||(['plan','demo'].includes(action)?!id:!!id))throw Error('Usage: node scripts/readme-run.cjs [help | plan ID | demo ID | check]');
  let value;
  if(action==='help')value={commands:lexicon.commands,examples:examples.map(({id,intent})=>({id,intent}))};
- else if(action==='plan'){
+ else if(action==='plan'||action==='demo'){
   const example=examples.find(e=>e.id===id);
   if(!example)throw Error('Unknown example: '+id);
-  value=lexicon.infer(example.intent);
+  value=action==='demo'?await demo(example):lexicon.infer(example.intent);
  }else{
   const results=checkExamples(examples,lexicon);
   value={passed:results.filter(r=>r.pass).length,total:results.length,results};
@@ -45,5 +56,5 @@ function main(argv){
  }
  console.log(JSON.stringify(value,null,2));
 }
-if(require.main===module){try{main(process.argv.slice(2));}catch(err){console.error(err.message);process.exitCode=2;}}
+if(require.main===module)main(process.argv.slice(2)).catch(err=>{console.error(err.message);process.exitCode=2;});
 module.exports={readExamples,checkExamples};
