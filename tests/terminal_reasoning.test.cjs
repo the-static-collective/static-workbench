@@ -55,3 +55,38 @@ test('changed pinned source is refused before kernel execution',{skip:!process.e
   await assert.rejects(reason({current:receipt([]),previous:receipt([])},dir),/differs/);
  }finally{await fs.rm(dir,{recursive:true,force:true});}
 });
+
+test('UI sends only receipts to the loopback host and preserves the native reasoning annotation',{skip:!process.env.TERMINAL_JARVIS_TEST_ROOT},async()=>{
+ class El{
+  constructor(tag){this.tag=tag;this.children=[];this.handlers={};this.files=[];this.value='';this.textContent='';}
+  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=[...nodes];}
+  setAttribute(k,v){this[k]=v;}addEventListener(k,f){(this.handlers[k]??=[]).push(f);}
+  async emit(k){for(const f of this.handlers[k]||[])await f();}click(){return this.emit('click');}
+ }
+ const document={createElement:t=>new El(t)},host=new El('main'),input=new El('textarea'),module={exports:{}};
+ const crypto=require('node:crypto').webcrypto,source=await fs.readFile(path.join(__dirname,'../static_workbench/web/living-lexicon.js'),'utf8');
+ const requests=[];let downloaded;
+ const fetch=async(url,options)=>{
+  requests.push({url,options});
+  if(url==='/api/bootstrap')return {ok:true,json:async()=>({session_token:'test-local-session'})};
+  assert.equal(url,'/api/human-terminal/reason');assert.equal(options.headers['x-workbench-session'],'test-local-session');
+  return {ok:true,json:async()=>reason(JSON.parse(options.body),process.env.TERMINAL_JARVIS_TEST_ROOT)};
+ };
+ const urls={createObjectURL:blob=>{downloaded=JSON.parse(blob.parts[0]);return 'blob:fixture';},revokeObjectURL:()=>{}};
+ class Blob{constructor(parts){this.parts=parts;}}
+ new Function('module','document','globalThis','fetch','crypto','AbortController','URL','Blob','setTimeout',source)(module,document,{crypto,location:{protocol:'http:',hostname:'127.0.0.1'}},fetch,crypto,AbortController,urls,Blob,fn=>fn());
+ module.exports.mount(host,input);
+ const all=()=>{const nodes=[];function visit(el){nodes.push(el);for(const child of el.children)visit(child);}visit(host);return nodes;};
+ const button=text=>all().find(el=>el.tag==='button'&&el.textContent===text);
+ const [primary,,importer]=all().filter(el=>el.tag==='input'&&el.type==='file');
+ importer.files=[{size:100,text:async()=>JSON.stringify(receipt([row('old.epub')]))}];await importer.emit('change');
+ primary.files=[{name:'new.epub',size:1,arrayBuffer:async()=>Uint8Array.of(1).buffer}];await primary.emit('change');
+ await button('Run locally').click();await button('Suggest next check locally').click();
+ assert.equal(requests.length,2);assert.deepEqual(Object.keys(JSON.parse(requests[1].options.body)).sort(),['current','previous']);
+ assert.equal(all().some(el=>el.textContent==='Suggested next check'),true);
+ await button('Download receipt / result').click();
+ assert.equal(downloaded.reasoning.route.method,'ORIGINAL_MOTIF_MAIN_CODE');
+ assert.equal(downloaded.reasoning.nativeResult.next_probe.id,'coverage');
+ importer.files=[{size:100,text:async()=>JSON.stringify(downloaded)}];await importer.emit('change');
+ assert.equal(all().some(el=>el.textContent==='Saved reasoning note (unverified record)'),true);
+});
