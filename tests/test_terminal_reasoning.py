@@ -74,3 +74,37 @@ def test_request_stream_limit_refuses_before_native_work(tmp_path, monkeypatch):
         headers = {"x-workbench-session": c.get("/api/bootstrap").json()["session_token"]}
         response = c.post("/api/human-terminal/reason", json={"current": {"padding": "x" * 64}, "previous": {}}, headers=headers)
     assert response.status_code == 413
+
+
+def test_workpacket_endpoint_guard_and_payload(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr("static_workbench.app.run_terminal_workpacket", lambda p: calls.append(p) or {"schema": "fixture"})
+    with client(tmp_path) as c:
+        assert c.post("/api/human-terminal/workpacket", json={"worksheet": {}}).status_code == 403
+        headers = {"x-workbench-session": c.get("/api/bootstrap").json()["session_token"]}
+        assert c.post("/api/human-terminal/workpacket", json={"command": "bad"}, headers=headers).status_code == 409
+        assert c.post("/api/human-terminal/workpacket", json={"worksheet": {}}, headers={**headers, "origin": "https://elsewhere.invalid"}).status_code == 403
+        assert c.post("/api/human-terminal/workpacket", json={"worksheet": {}}, headers=headers).status_code == 200
+    assert calls == [{"worksheet": {}}]
+
+
+def test_real_workpacket_endpoint_reuses_original_renderer(tmp_path, monkeypatch):
+    import os
+    root = os.environ.get("TERMINAL_WORKPACKET_TEST_ROOT")
+    if not root:
+        pytest.skip("pinned work-packet donor not supplied")
+    monkeypatch.setenv("STATIC_WORKBENCH_JARVIS_WORKPACKET_ROOT", root)
+    r = {"schema": "static.human-terminal-receipt/v1", "status": "complete",
+         "engine": "fixture", "request": "Verify backup", "scope": "files",
+         "exclude": [], "completedAt": "2026-12-20T12:00:00Z", "manifest": []}
+    # Derived facts/checks are recomputed by the host, never trusted from JSON.
+    worksheet = {"schema": "static.collection-worksheet/v1",
+                 "goal": {"id": "verify-backup"}, "current": r, "previous": r,
+                 "checks": [{"id": key, "reviewed": False, "note": ""}
+                            for key in ["scope", "missing", "changed", "recoverability"]]}
+    with client(tmp_path) as c:
+        headers = {"x-workbench-session": c.get("/api/bootstrap").json()["session_token"]}
+        response = c.post("/api/human-terminal/workpacket", json={"worksheet": worksheet}, headers=headers)
+    assert response.status_code == 200, response.text
+    assert len(response.json()["artifacts"]) == 3
+    assert response.json()["review"]["recordedCriteriaSatisfied"] is False

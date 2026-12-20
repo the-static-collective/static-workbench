@@ -52,7 +52,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from starlette.concurrency import run_in_threadpool
-from .terminal_reasoning import run_terminal_reasoning, TerminalReasoningError, MAX_REQUEST
+from .terminal_reasoning import run_terminal_reasoning, run_terminal_workpacket, TerminalReasoningError, MAX_REQUEST
 import json
 
 from . import __version__
@@ -2147,6 +2147,25 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
             if not isinstance(payload, dict) or set(payload) != {"current", "previous"}:
                 raise ValueError("Supply only current and previous receipts")
             return await run_in_threadpool(run_terminal_reasoning, payload)
+        except (ValueError, UnicodeError) as exc:
+            # No paths, receipt bodies or child stderr in HTTP errors.
+            raise HTTPException(status_code=409, detail="Local reasoning unavailable or receipt validation failed; comparison remains usable.") from exc
+
+    @app.post("/api/human-terminal/workpacket")
+    async def human_terminal_workpacket(request: Request):
+        _creator_write_guard(request)
+        if request.headers.get("content-type", "").split(";")[0] != "application/json":
+            raise HTTPException(status_code=415, detail="JSON receipts required")
+        chunks = bytearray()
+        async for chunk in request.stream():
+            if len(chunks) + len(chunk) > MAX_REQUEST:
+                raise HTTPException(status_code=413, detail="Receipt request exceeds 32 MiB")
+            chunks.extend(chunk)
+        try:
+            payload = json.loads(chunks)
+            if not isinstance(payload, dict) or set(payload) != {"worksheet"}:
+                raise ValueError("Supply only a collection worksheet")
+            return await run_in_threadpool(run_terminal_workpacket, payload)
         except (ValueError, UnicodeError) as exc:
             # No paths, receipt bodies or child stderr in HTTP errors.
             raise HTTPException(status_code=409, detail="Local reasoning unavailable or receipt validation failed; comparison remains usable.") from exc
