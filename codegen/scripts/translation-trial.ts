@@ -44,4 +44,5 @@ for(const source of ['eval("1+1");','Object.setPrototypeOf({}, {});']){
 }
 const receipt={schema:'static.codegen-translation-receipt/v1',source:{repository:'HoodieCollin/typescript-to-rust',commit:PIN},versions:{bun:Bun.version,rustc:(await command(['rustc','--version'])).stdout.trim(),cargo:(await command(['cargo','--version'])).stdout.trim(),rustfmt:(await command(['rustfmt','--version'])).stdout.trim()},cases:records,rejected,passed:records.every(r=>r.match)&&rejected.every(r=>r.refused),claim:'FINITE_FIXTURE_MATCH_NOT_LANGUAGE_WIDE_EQUIVALENCE'};
 await fs.writeFile(path.join(out,'translation.receipt.json'),JSON.stringify(receipt,null,2)+'\n');
+console.log(JSON.stringify(receipt));
 if(!receipt.passed)throw Error('Translation fixture divergence; inspect receipt');
