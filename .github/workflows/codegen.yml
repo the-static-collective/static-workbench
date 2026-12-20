@@ -63,5 +63,7 @@ jobs:
         if: always()
         with:
           name: human-terminal-codegen-evidence
-          path: outputs/codegen
+          path: |
+            outputs/codegen
+            !outputs/codegen/models/target/**
           if-no-files-found: warn

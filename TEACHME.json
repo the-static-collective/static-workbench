@@ -49,6 +49,46 @@
       ],
       "source": "scripts/readme-run.cjs",
       "state": "candidate"
+    },
+    {
+      "id": "codegen.schema-models",
+      "summary": "Generate TypeScript/Rust structural models from reviewed fixed schemas using pinned quicktype",
+      "inputs": [
+        "pinned-quicktype-checkout-with-built-core",
+        "new-output-directory"
+      ],
+      "outputs": [
+        "generated-models",
+        "generation-receipt"
+      ],
+      "effects": [
+        "read-local-source",
+        "write-new-output-directory",
+        "execute-configured-local-tool"
+      ],
+      "source": "codegen/scripts/schema-generate.mjs",
+      "state": "implemented"
+    },
+    {
+      "id": "codegen.ts-rust-fixtures",
+      "summary": "Run five fixed pure TypeScript-to-Rust differential fixtures with the original compiler and Cargo harness",
+      "inputs": [
+        "pinned-typescript-to-rust-checkout-with-frozen-dependencies",
+        "prepared-bun-rust-toolchains",
+        "new-output-directory"
+      ],
+      "outputs": [
+        "generated-rust",
+        "translation-receipt"
+      ],
+      "effects": [
+        "write-new-output-directory",
+        "write-disposable-donor-oracle",
+        "execute-fixed-fixtures",
+        "cargo-dependency-acquisition-if-not-cached"
+      ],
+      "source": "codegen/scripts/translation-trial.ts",
+      "state": "candidate"
     }
   ],
   "neighbors": [
