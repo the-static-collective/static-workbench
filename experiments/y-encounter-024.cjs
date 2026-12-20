@@ -1,0 +1,46 @@
+'use strict';
+// CARP 024 — the first sentence, recursively applied to a relationship.
+function experiment(mods){
+ const assert=(v,m)=>{if(!v)throw Error(m)},eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b),copy=x=>JSON.parse(JSON.stringify(x));
+ const freeze=x=>{if(x&&typeof x==="object"&&!Object.isFrozen(x)){Object.values(x).forEach(freeze);Object.freeze(x)}return x};
+ const words=["SOY","PUEDO","CREO","DOY","VEO","SOMOS","AMAMOS"],sentence="Soy, puedo, creo, doy, veo, somos, amamos,";
+ function parse(input){const t=input.trim().normalize("NFC").toUpperCase(),end=t.at(-1);if(![",","."].includes(end))return null;const tokens=t.slice(0,-1).split(",").map(s=>s.trim());return eq(tokens,words)?{tokens,open:end===",",end}:null}
+ const ok=(value,warrant)=>({status:"established",value,warrant}),refuse=reason=>({status:"refused",reason});
+ function run(input,seed,handlers){if(seed.open===false)return {...refuse("closed continuation"),state:seed};const parsed=parse(input);if(!parsed)return {...refuse("invalid sentence or operation order"),state:seed};let s={...seed,receipts:[]};for(const w of parsed.tokens){const r=handlers[w](s);if(r?.status!=="established")return {...r,word:w,state:seed};s={...s,[w]:r.value,receipts:[...s.receipts,{word:w,warrant:r.warrant}]}}return {status:"completed",state:freeze({...s,open:parsed.open,terminator:parsed.end})}}
+ const initial=freeze({open:true,prelude:mods[0].experiment()});
+ const first={
+ SOY:s=>{const x=mods[1].experiment(s.prelude);return ok(x,{forms:x.family})},
+ PUEDO:s=>{const x=mods[2].experiment(s.SOY);return ok(x,{newForms:x.newLabeledForms})},
+ CREO:s=>{const x=mods[3].experiment(s.PUEDO);return ok(x,{verdicts:x.results.length})},
+ DOY:s=>{const x=mods[4].experiment(s.CREO);return ok(x,{gift:x.gift.id})},
+ VEO:s=>{const x=mods[5].experiment(s.DOY);return ok(x,{observation:x.returned.id})},
+ SOMOS:s=>{const x=mods[6].experiment(s.DOY,s.VEO);return ok(x,{relation:x.receipt.id})},
+ AMAMOS:s=>{const x=mods[7].experiment(s.DOY,s.SOMOS);return ok(x,{gains:x.participants.map(p=>p.gain)})}};
+ const one=run(sentence,initial,first);assert(one.status==="completed","first pass");
+ const previous=one.state.SOMOS.receipt,gift=one.state.DOY.gift,p=gift.parent,fresh=gift.operation.fresh,anchors=Array.from({length:6},(_,i)=>i),priorSnapshot=JSON.stringify(one.state);
+ const pair=vs=>vs.flatMap((a,i)=>vs.slice(i+1).map(b=>[a,b])),edgeKey=([a,b])=>`${Math.min(a,b)}-${Math.max(a,b)}`,keys=es=>[...new Set(es.map(edgeKey))].sort();
+ function structural(es){const adj=Array.from({length:7},()=>[]);for(const [a,b] of es){adj[a].push(b);adj[b].push(a)}const labels=Array(7).fill(-1);let k=0;for(let i=0;i<7;i++)if(labels[i]<0){const q=[i];labels[i]=k++;for(let j=0;j<q.length;j++)for(const v of adj[q[j]])if(labels[v]<0){labels[v]=labels[i];q.push(v)}}const seedOK=k===2&&anchors.every(a=>anchors.every(b=>(labels[a]===labels[b])===gift.seed.groups.some(g=>g.vertices.includes(a)&&g.vertices.includes(b))));const parentOK=eq(keys([...es.filter(e=>!e.includes(fresh)),...pair(adj[fresh])]),keys(p.edges));return {seedOK,parentOK,degree:Math.max(...adj.map(a=>a.length))}}
+ const rows=[];for(let mask=0;mask<64;mask++)for(const removed of [null,...p.edges]){const ns=anchors.filter((_,i)=>mask>>i&1),edges=[...p.edges.filter(e=>e!==removed),...ns.map(v=>[v,fresh])],r=structural(edges);let safeLosses=0;for(let i=0;i<edges.length;i++){const t=structural(edges.filter((_,j)=>j!==i));if(t.seedOK&&t.parentOK)safeLosses++}rows.push({id:JSON.stringify(keys(edges)),AB:[{seedOK:r.seedOK,parentOK:r.parentOK,safeLosses},{maxDegree:r.degree}],group:ns.some(v=>gift.seed.groups[0].vertices.includes(v)),freshDegree:ns.length,edgeCount:edges.length})}
+ assert(rows.length===previous.warrant.worldSize&&new Set(rows.map(r=>r.id)).size===rows.length,"domain mismatch");
+ const old=r=>r.AB[0].seedOK&&r.AB[0].parentOK&&r.AB[1].maxDegree<=2,target=r=>old(r)&&r.group;
+ assert(rows.filter(old).length===previous.warrant.positive,"relation seed mismatch");
+ const probes={constant:r=>0,degree:r=>r.freshDegree,edgeCount:r=>r.edgeCount,group:r=>r.group};
+ function factor(t,d){const m=new Map();for(const r of rows){const k=JSON.stringify(d(r)),v=t(r);if(m.has(k)&&m.get(k).v!==v)return {decidable:false,collision:[m.get(k).id,r.id]};m.set(k,{v,id:r.id})}return {decidable:true}}
+ function certify(t,d){const m=new Map();for(const r of rows){const k=JSON.stringify(d(r)),c=m.get(k)??{ok:true,ids:[]};c.ok=c.ok&&t(r);c.ids.push(r.id);m.set(k,c)}return [...m.values()].filter(c=>c.ok).flatMap(c=>c.ids).sort()}
+ const seed=freeze({open:one.state.open,ancestry:copy(previous),cultivation:copy(one.state.AMAMOS.participants),scope:previous.scope,consent:{AB:true,C:true}});
+ const second={
+ SOY:s=>s.ancestry.id===previous.id&&factor(old,r=>r.AB).decidable?ok({relation:s.ancestry.id,oldPositive:rows.filter(old).length},{oldRelationRecovered:true}):refuse("wrong relation seed"),
+ PUEDO:s=>ok(Object.keys(probes),{candidateLenses:Object.keys(probes).length}),
+ CREO:s=>{const trials=s.PUEDO.map(name=>({name,alone:factor(target,probes[name]),joined:factor(target,r=>[r.AB,probes[name](r)]),preservesOld:factor(old,r=>[r.AB,probes[name](r)])}));const viable=trials.filter(t=>!t.alone.decidable&&t.joined.decidable&&t.preservesOld.decidable);return viable.length===1?ok({selected:viable[0].name,trials},{tested:rows.length,viable:viable.length}):refuse("missing or ambiguous extension")},
+ DOY:s=>!s.consent.AB||!s.consent.C?refuse("recipient declined"):ok({scope:s.scope,origin:s.SOY.relation,AB:rows.map(r=>({id:r.id,value:copy(r.AB)})),C:rows.map(r=>({id:r.id,value:probes[s.CREO.selected](r)}))},{claimsInherited:false,consent:true}),
+ VEO:s=>{const packet=s.DOY,am=new Map(packet.AB.map(r=>[r.id,r.value])),cm=new Map(packet.C.map(r=>[r.id,r.value]));if(packet.scope!==s.scope||packet.origin!==s.ancestry.id||am.size!==rows.length||cm.size!==rows.length||rows.some(r=>!eq(am.get(r.id),r.AB)||!eq(cm.get(r.id),probes[s.CREO.selected](r))))return refuse("local observation replay failed");return ok({old:factor(target,r=>am.get(r.id)),new:factor(target,r=>cm.get(r.id)),joint:factor(target,r=>[am.get(r.id),cm.get(r.id)]),positive:rows.filter(target).length},{replayed:rows.length})},
+ SOMOS:s=>s.VEO.old.decidable||s.VEO.new.decidable||!s.VEO.joint.decidable?refuse("strict joint refinement not shown"):ok({id:"relation/somos/nested/v1",participants:[s.SOY.relation,"observer/C/group/v1"],ancestry:s.SOY.relation,scope:s.scope,relation:"JOINTLY_DECIDES",positive:s.VEO.positive},{bothIndividualCollisions:true,oldDecisionPreserved:true}),
+ AMAMOS:s=>{const c=probes[s.CREO.selected],ab=certify(target,r=>r.AB),cc=certify(target,c),joint=certify(target,r=>[r.AB,c(r)]),oldBefore=certify(old,r=>r.AB),oldAfter=certify(old,r=>[r.AB,c(r)]);assert(eq(oldBefore,oldAfter)&&ab.every(id=>joint.includes(id))&&cc.every(id=>joint.includes(id)),"lost capability");return ok({relation:s.SOMOS.id,participants:[{who:"AB",before:ab.length,after:joint.length,gain:joint.length-ab.length},{who:"C",before:cc.length,after:joint.length,gain:joint.length-cc.length}],oldCertified:oldAfter.length,executionAuthorized:false},{noLoss:true,localConstraintsUnchanged:true})}};
+ const two=run(sentence,seed,second);assert(two.status==="completed","second pass: "+two.reason);
+ assert(two.state.CREO.selected==="group"&&two.state.SOMOS.positive===4&&two.state.AMAMOS.participants.every(p=>p.gain>0),"nested result: "+JSON.stringify(two.state.AMAMOS));
+ const denied=run(sentence,freeze({...seed,consent:{AB:true,C:false}}),second),tampered=run(sentence,seed,{...second,DOY:s=>{const r=second.DOY(s);r.value.C[0].value=!r.value.C[0].value;return r}}),closed=run(sentence.replace(/,$/,"."),seed,second);
+ const controls={invalidOrder:run("Soy, creo, puedo, doy, veo, somos, amamos,",seed,second).status==="refused",declineRollback:denied.status==="refused"&&denied.word==="DOY"&&denied.state.SOMOS===undefined,tamperRollback:tampered.status==="refused"&&tampered.word==="VEO"&&tampered.state.SOMOS===undefined,periodCloses:closed.status==="completed"&&run(sentence,closed.state,second).status==="refused",priorUnchanged:JSON.stringify(one.state)===priorSnapshot,ancestryNested:two.state.SOMOS.participants[0]===previous.id,commaOpen:two.state.open===true};assert(Object.values(controls).every(Boolean),"control failure");
+ return {sentence,first:{receipts:one.state.receipts,relation:previous.id},second:{receipts:two.state.receipts,relation:two.state.SOMOS,probeTrials:two.state.CREO.trials,view:two.state.VEO,cultivation:two.state.AMAMOS},controls,executionAuthorized:false,limits:"Exact seven-word grammar and transactional local state. First pass invokes actual predecessor experiments. Second pass uses authored finite-world adapter, candidate lenses, target, consent flags and local replay oracle. It treats the prior relation as a participant while preserving its decision predicate; not arbitrary recursive execution, autonomous collaborators, authenticated transport, or glyph-level compilation. No production integration."};
+}
+module.exports={experiment};
+if(require.main===module){const mods=["015-016","017","018","019","020","021","022","023"].map(n=>require('./y-encounter-'+n+'.cjs'));console.log(JSON.stringify(experiment(mods),null,2));}
