@@ -28,11 +28,19 @@ jobs:
           ref: 20f5635d1a77956ff2d8b54398b4c25683a7b920
           path: .compat/JAR-VIS
           persist-credentials: false
+      - name: Checkout original JAR-VIS goal work-packet renderer
+        uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/JAR-VIS
+          ref: f35e68e68fa23b7ed61b5a984d3709148ec372aa
+          path: .compat/JAR-VIS-workpacket
+          persist-credentials: false
       - name: Human Terminal native reasoning adapter and original kernel
         env:
           TERMINAL_JARVIS_TEST_ROOT: ${{ github.workspace }}/.compat/JAR-VIS
+          TERMINAL_WORKPACKET_TEST_ROOT: ${{ github.workspace }}/.compat/JAR-VIS-workpacket
         run: |
-          node --test tests/terminal_reasoning.test.cjs
+          node --test tests/terminal_reasoning.test.cjs tests/collection_goals.test.cjs
           python -m pytest -q tests/test_terminal_reasoning.py
       - name: Python tests
         run: python -m pytest -q
