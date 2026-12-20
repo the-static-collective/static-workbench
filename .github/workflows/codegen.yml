@@ -1,0 +1,67 @@
+name: Human Terminal deterministic code instruments
+on:
+  pull_request:
+    paths: ["codegen/**", ".github/workflows/codegen.yml", "static_workbench/web/living-lexicon.js"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: actions/checkout@v4
+        with:
+          repository: glideapps/quicktype
+          ref: c39af7d303b025280e2668a1b2d29913093593c9
+          path: .compat/quicktype
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: HoodieCollin/typescript-to-rust
+          ref: edc189201954ff29416ea760f701cc42ba70a221
+          path: .compat/typescript-to-rust
+          persist-credentials: false
+      - name: Fixed adapter tests
+        run: node --test codegen/tests/*.test.mjs
+      - name: Install exact quicktype dependency graph
+        working-directory: .compat/quicktype
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build original quicktype core
+        working-directory: .compat/quicktype
+        run: npm run build --workspace quicktype-core
+      - name: Generate TypeScript and Rust from reviewed schemas
+        run: |
+          mkdir -p outputs/codegen
+          node codegen/scripts/schema-generate.mjs .compat/quicktype outputs/codegen/models
+          .compat/quicktype/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --ignoreConfig outputs/codegen/models/receipt.ts outputs/codegen/models/worksheet.ts
+      - name: Compile generated Rust models
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          out = Path("outputs/codegen/models")
+          (out/"Cargo.toml").write_text('[package]\nname="human_terminal_models"\nversion="0.1.0"\nedition="2021"\n[workspace]\n[dependencies]\nserde={version="1",features=["derive"]}\nserde_json="1"\n[lib]\npath="lib.rs"\n')
+          (out/"lib.rs").write_text('pub mod receipt;\npub mod worksheet;\n#[test] fn decode_fixtures(){let _: receipt::HumanTerminalReceipt = serde_json::from_str(include_str!("receipt.fixture.json")).unwrap(); let _: worksheet::CollectionWorksheet = serde_json::from_str(include_str!("worksheet.fixture.json")).unwrap();}\n')
+          PY
+          cargo test --manifest-path outputs/codegen/models/Cargo.toml
+      - name: Install original translation compiler dependencies
+        working-directory: .compat/typescript-to-rust
+        run: bun install --frozen-lockfile
+      - name: Run original compiler and Cargo differential harness
+        run: bun codegen/scripts/translation-trial.ts .compat/typescript-to-rust outputs/codegen/translation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-terminal-codegen-evidence
+          path: outputs/codegen
+          if-no-files-found: warn
