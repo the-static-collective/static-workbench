@@ -77,10 +77,11 @@
   <template id="humanterminal-template">
     <section class="humanterminal">
       <article class="card terminal-compose">
-        <div class="terminal-law">possible meaning != intended meaning</div>
         <form id="humanterminal-form">
-          <label for="humanterminal-input">RAW</label>
-          <textarea id="humanterminal-input" rows="4" maxlength="20000" placeholder="Type a carrier exactly as given…" required></textarea>
+          <label for="humanterminal-input">What’s happening, or what are you trying to do?</label>
+          <textarea id="humanterminal-input" rows="4" maxlength="20000" placeholder="I think I’ve got the same photos in here twice." required></textarea>
+          <section id="living-lexicon" aria-label="Next useful step"></section>
+          <div class="terminal-law">possible meaning != intended meaning</div>
           <label for="humanterminal-context">Context for a later cut <span class="muted">optional</span></label>
           <textarea id="humanterminal-context" rows="3" maxlength="20000" placeholder="Add attributable context without rewriting the raw carrier…"></textarea>
           <div class="terminal-actions">
@@ -90,7 +91,6 @@
           </div>
         </form>
       </article>
-      <section id="living-lexicon" aria-label="Contextual command legend"></section>
       <div id="humanterminal-result"></div>
       <section class="terminal-history-wrap">
         <div class="eyebrow">Sense-field history</div>
