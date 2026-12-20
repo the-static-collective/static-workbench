@@ -20,6 +20,22 @@
       "state": "implemented"
     },
     {
+      "id": "human-terminal.first-response",
+      "summary": "Turn a bounded human phrase into one useful local action or one concrete question.",
+      "inputs": [
+        "human-intention",
+        "local-readiness"
+      ],
+      "outputs": [
+        "next-step"
+      ],
+      "effects": [
+        "none"
+      ],
+      "source": "static_workbench/web/living-lexicon.js",
+      "state": "implemented"
+    },
+    {
       "id": "human-terminal.local-files",
       "summary": "Inventory, count, fingerprint, compare and find duplicate selected files",
       "inputs": [
