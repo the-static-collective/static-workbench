@@ -221,7 +221,7 @@ function readReceipt(value) {
   seen.add(row.path);return {path:row.path,size:row.size,sha256:row.sha256};
  });
  // Imported data supplies a baseline only, never operations or authority.
- return {schema:value.schema,status:'complete',request:value.request,engine:value.engine,completedAt:value.completedAt,scope:value.scope,exclude:[...value.exclude],manifest};
+ return {schema:value.schema,status:'complete',request:value.request,engine:value.engine,completedAt:value.completedAt,scope:value.scope,exclude:[...value.exclude],manifest,...(value.reasoning?{reasoning:readReasoning(value.reasoning)}:{})};
 }
 async function execute(plan,primary,reference,scope,digest,options={}) {
  if(plan.status!=='planned')throw Error('Clarify or request help before running.');
@@ -255,6 +255,52 @@ async function execute(plan,primary,reference,scope,digest,options={}) {
  return output;
 }
 
+
+const REASONING_SCHEMA='static.human-terminal-reasoning/v1';
+const JARVIS_PIN='20f5635d1a77956ff2d8b54398b4c25683a7b920';
+const MOTIF_PIN='139b59d22414659d75c7ffebe9e75cbd01c25925';
+function reasoningCase(currentValue,previousValue){
+ const current=readReceipt(currentValue),previous=readReceipt(previousValue);
+ if(current.scope!==previous.scope||JSON.stringify([...current.exclude].sort())!==JSON.stringify([...previous.exclude].sort()))throw Error('Reasoning requires matching scope and exclusions.');
+ const sortRows=rows=>[...rows].sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ delete current.reasoning;delete previous.reasoning;
+ current.manifest=sortRows(current.manifest);previous.manifest=sortRows(previous.manifest);
+ const comparison=compareManifests(current.manifest,previous.manifest);
+ const category=comparison.missingFromPrimary.length?'missing':comparison.changed.length?'changed':comparison.onlyInPrimary.length?'added':'unchanged';
+ const focus=({missing:comparison.missingFromPrimary,changed:comparison.changed,added:comparison.onlyInPrimary,unchanged:[]})[category][0]||null;
+ const counts=Object.fromEntries(Object.entries(comparison).map(([k,v])=>[k,v.length]));
+ const authored={
+ missing:{
+  hypotheses:[{id:'outside-selection',predictions:{coverage:'no',locate:'no'}},{id:'moved',predictions:{coverage:'yes',locate:'yes'}},{id:'absent',predictions:{coverage:'yes',locate:'no'}}],
+  tests:[{id:'coverage',cost:0.05,risk:0},{id:'locate',cost:0.1,risk:0}],
+  checks:{coverage:'Confirm that the selected folder and its coverage match the previous collection.',locate:'Look for the missing content under another path in the selected collection.'}
+ },
+ changed:{
+  hypotheses:[{id:'intentional-edit',predictions:{history:'yes',reread:'yes'}},{id:'unexpected-edit',predictions:{history:'no',reread:'yes'}},{id:'stale-record',predictions:{history:'unknown',reread:'no'}}],
+  tests:[{id:'history',cost:0.05,risk:0},{id:'reread',cost:0.1,risk:0}],
+  checks:{history:'Review the edit or replacement history of the changed file.',reread:'Read the file again to check whether the manifest still describes it.'}
+ },
+ added:{
+  hypotheses:[{id:'expected-addition',predictions:{addition:'yes'}},{id:'unexpected-addition',predictions:{addition:'no'}}],
+  tests:[{id:'addition',cost:0.05,risk:0}],
+  checks:{addition:'Check whether the added file was intentionally included in this collection.'}
+ },
+ unchanged:{hypotheses:[{id:'no-recorded-change',predictions:{}}],tests:[],checks:{}}
+ }[category];
+ return {
+  current,previous,comparison,
+  facts:{basis:'TWO_USER_SUPPLIED_MANIFESTS_NOT_A_FRESH_FILESYSTEM_VERIFICATION',counts,category,focus},
+  assumptions:{policy:'VERIFY_MISSING_CONTENT_FIRST',tieBreak:'LEXICAL_RELATIVE_PATH',probeCosts:'DECLARED_RELATIVE_WEIGHTS_NOT_MEASURED_TIME',hypotheses:'AUTHORED_POSSIBILITIES_NOT_OBSERVATIONS'},
+  case:{question:'What should I check first? Original request: '+current.request,goal:'Verify potentially missing collection content first, then changed content, then additions.',hypotheses:authored.hypotheses,tests:authored.tests,reports:[]},
+  checks:authored.checks
+ };
+}
+function readReasoning(value){
+ if(!value||value.schema!==REASONING_SCHEMA||value.route?.jarvisCommit!==JARVIS_PIN||value.route?.motifCommit!==MOTIF_PIN||value.route?.method!=='ORIGINAL_MOTIF_MAIN_CODE'||value.status!=='complete'||typeof value.suggestion!=='string'||value.suggestion.length>1200||typeof value.explanation!=='string'||value.explanation.length>1800||!Array.isArray(value.receiptDigests)||value.receiptDigests.length!==2||value.receiptDigests.some(x=>typeof x!=='string'||!/^[a-f0-9]{64}$/.test(x))||typeof value.caseDigest!=='string'||!/^[a-f0-9]{64}$/.test(value.caseDigest)||value.externalEffects!==false)throw Error('Invalid reasoning receipt.');
+ // Reading a saved annotation does not authenticate the recorded execution.
+ return {schema:value.schema,status:'complete',route:{jarvisCommit:JARVIS_PIN,motifCommit:MOTIF_PIN,method:'ORIGINAL_MOTIF_MAIN_CODE'},suggestion:value.suggestion,explanation:value.explanation,receiptDigests:[...value.receiptDigests],caseDigest:value.caseDigest,externalEffects:false};
+}
+
 function mount(host,input){
  const make=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const button=(text,handler)=>{const el=make('button',text);el.type='button';el.className='quiet-button';el.addEventListener('click',handler);return el;};
@@ -268,7 +314,7 @@ function mount(host,input){
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');out.setAttribute('aria-label','Results');progress.setAttribute('aria-label','Files read');progress.hidden=true;
  const referenceLabel=label('Reference folder',reference),baselineInfo=make('p'),fields=make('fieldset');
  fields.append(label('Scope',scope),label('Exclude extensions (comma separated)',exclude),label('Choose current folder',primary),referenceLabel,label('Open previous receipt',receiptInput),baselineInfo);
- let plan,manual=false,busy=false,result=null,baseline=null,controller=null,showAll=false,importing=false,importTicket=0;
+ let plan,manual=false,busy=false,result=null,baseline=null,controller=null,showAll=false,importing=false,importTicket=0,reasonBusy=false,reasonBaseline=null;
  const exclusions=()=>exclude.value.split(',').map(x=>x.trim().replace(/^\./,'').toLowerCase()).filter(Boolean);
  function refresh(){
   plan=resolve(input.value);
@@ -282,11 +328,17 @@ function mount(host,input){
    preview.textContent=p.stats.selected+' matching files · '+p.stats.excluded+' excluded · '+p.stats.bytes.toLocaleString()+' bytes in current folder'+(plan.steps.includes('compare')?' · '+p.stats.referenceFiles+' reference files':'');
    ready=true;
   }catch(e){preview.textContent=e.message;}
-  run.disabled=busy||importing||plan.status!=='planned'||!ready||(plan.steps.includes('hash')&&!globalThis.crypto?.subtle);
+  run.disabled=busy||reasonBusy||importing||plan.status!=='planned'||!ready||(plan.steps.includes('hash')&&!globalThis.crypto?.subtle);
   if(plan.steps.includes('hash')&&!globalThis.crypto?.subtle)preview.textContent='SHA-256 is unavailable in this browser context.';
-  fields.disabled=busy||importing;cancel.disabled=!busy;clear.disabled=busy||importing||!baseline;
+  fields.disabled=busy||reasonBusy||importing;reasonButton.disabled=busy||reasonBusy||!result?.receipt||!reasonBaseline;cancel.disabled=!busy;clear.disabled=busy||importing||!baseline;
   legend.replaceChildren();
   if(showAll)for(const c of COMMANDS)legend.append(make('p','#'+c.tag+' — '+c.meaning));
+ }
+
+ function showReasoning(value,saved=false){
+  const note=readReasoning(value),section=make('section');
+  section.append(make('h3',saved?'Saved reasoning note (unverified record)':'Suggested next check'),make('p',note.suggestion),make('p',note.explanation));
+  const why=make('details');why.append(make('summary','Why this route?'),make('pre',JSON.stringify(value,null,2)));section.append(why);out.append(section);
  }
  function render(value){
   out.replaceChildren(make('h3','Result'));
@@ -300,12 +352,13 @@ function mount(host,input){
    const paths=value.comparison[key],d=make('details'),list=make('ul');d.append(make('summary',title+' · '+paths.length));for(const path of paths)list.append(make('li',path));d.append(list);out.append(d);
   }
   if(!value.duplicates&&!value.comparison){const list=make('ul');for(const row of value.inventory)list.append(make('li',row.path+' · '+row.size+' bytes'));out.append(list);}
+  if(value.reasoning)showReasoning(value.reasoning);
   const raw=make('details'),pre=make('pre',JSON.stringify(value,null,2));raw.append(make('summary','Inspect JSON'),pre);out.append(raw);
  }
  const run=button('Run locally',async()=>{
   const snapshot=JSON.parse(JSON.stringify(plan)),chosen=scope.value,excluded=exclusions(),saved=baseline;
   const files=Array.from(primary.files),refs=Array.from(reference.files);
-  busy=true;controller=new AbortController();result=null;download.disabled=true;out.replaceChildren();progress.hidden=false;progress.max=1;progress.value=0;
+  busy=true;reasonBaseline=saved;controller=new AbortController();result=null;download.disabled=true;out.replaceChildren();progress.hidden=false;progress.max=1;progress.value=0;
   active.textContent='Running request: '+snapshot.raw+' · scope '+chosen+' · excluded '+(excluded.join(', ')||'none');
   status.textContent='Reading selected files…';refresh();
   try{
@@ -325,6 +378,27 @@ function mount(host,input){
   if(contents.length>RECEIPT_LIMIT){status.textContent='Result exceeds the 16 MiB receipt limit.';return;}
   const url=URL.createObjectURL(new Blob([contents],{type:'application/json'})),a=make('a');a.href=url;a.download=result.receipt?'human-terminal-receipt.json':'human-terminal-result.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });download.disabled=true;
+
+ const reasonButton=button('Suggest next check locally',async()=>{
+  const snapshot=result,previous=reasonBaseline;
+  if(!snapshot?.receipt||!previous||reasonBusy)return;
+  reasonBusy=true;refresh();
+  status.textContent='Running local JAR-VIS / MOTIF comparison reasoning…';
+  try{
+   if(!['http:','https:'].includes(globalThis.location?.protocol)||!['localhost','127.0.0.1','[::1]'].includes(globalThis.location?.hostname))throw Error('Local reasoning is available when this terminal is opened in Workbench.');
+   const boot=await fetch('/api/bootstrap',{credentials:'same-origin',redirect:'error'});
+   if(!boot.ok)throw Error('Workbench host unavailable.');
+   const session=await boot.json();
+   if(typeof session.session_token!=='string')throw Error('Workbench session unavailable.');
+   const response=await fetch('/api/human-terminal/reason',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/json','x-workbench-session':session.session_token},body:JSON.stringify({current:snapshot.receipt,previous})});
+   if(!response.ok)throw Error('Local reasoning unavailable. Configure the pinned JAR-VIS checkout in Workbench; comparison remains usable.');
+   const reasoning=await response.json();readReasoning(reasoning);
+   if(result!==snapshot)return;
+   snapshot.reasoning=reasoning;snapshot.receipt.reasoning=reasoning;render(snapshot);
+   status.textContent='Suggested check ready. No additional file operation was performed.';
+  }catch(e){status.textContent=e.message||String(e);}
+  finally{reasonBusy=false;refresh();}
+ });
  const clear=button('Clear previous receipt',()=>{baseline=null;receiptInput.value='';refresh();});
  receiptInput.addEventListener('change',async()=>{
   const ticket=++importTicket,file=receiptInput.files[0];if(!file)return;
@@ -332,19 +406,20 @@ function mount(host,input){
   try{
    if(file.size>RECEIPT_LIMIT)throw Error('Receipt exceeds 16 MiB.');
    const loaded=readReceipt(await file.text());if(ticket!==importTicket)return;
+   if(loaded.reasoning)showReasoning(loaded.reasoning,true);
    baseline=loaded;scope.value=loaded.scope;exclude.value=loaded.exclude.join(', ');manual=true;
    input.value='find duplicates and compare';status.textContent='Previous inventory opened. Choose the current folder, then Run locally.';
   }catch(e){status.textContent='Could not open receipt: '+e.message;}
   finally{if(ticket===importTicket){importing=false;refresh();}}
  });
  host.className='card terminal-compose';
- host.replaceChildren(make('h2','Living Lexicon'),make('p','Choose files locally, inspect the plan, then run. Save a receipt to compare on your next visit.'),summary,fields,preview,run,cancel,download,clear,button("What's possible?",()=>{showAll=!showAll;refresh();}),legend,active,progress,status,out);
+ host.replaceChildren(make('h2','Living Lexicon'),make('p','Choose files locally, inspect the plan, then run. Save a receipt to compare on your next visit.'),summary,fields,preview,run,cancel,download,reasonButton,make('p','Reasoning priority: verify potentially missing content first, then changes, then additions. Uses local Workbench and its configured JAR-VIS checkout.'),clear,button("What's possible?",()=>{showAll=!showAll;refresh();}),legend,active,progress,status,out);
  input.maxLength=4096;input.addEventListener('input',()=>{manual=false;refresh();});
  for(const el of [scope,exclude])el.addEventListener('change',()=>{manual=true;refresh();});
  exclude.addEventListener('input',()=>{manual=true;refresh();});
  primary.addEventListener('change',refresh);reference.addEventListener('change',refresh);refresh();
 }
-const api={commands:COMMANDS,infer:resolve,selectFiles,preflight,execute,readReceipt,compareManifests,mount};
+const api={commands:COMMANDS,infer:resolve,selectFiles,preflight,execute,readReceipt,compareManifests,reasoningCase,readReasoning,mount};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(typeof window!=='undefined')window.LivingLexicon=api;
 })();

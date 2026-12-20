@@ -108,6 +108,11 @@ async function checkReturnUI(source,assert){
  await button('Run locally').click();
  assert.equal(all().some(el=>el.textContent==='Added since reference · 1'),true);
  assert.equal(all().some(el=>el.textContent==='Missing from current folder · 2'),true);
+ await button('Suggest next check locally').click();
+ assert.equal(all().some(el=>el.textContent==='Local reasoning is available when this terminal is opened in Workbench.'),true);
+ assert.equal(button('Download receipt / result').disabled,false);
+ assert.equal(all().some(el=>el.textContent==='Missing from current folder · 2'),true);
+
  const pending=button('Run locally').click();await button('Cancel').click();await pending;
  assert.equal(button('Download receipt / result').disabled,true);
  assert.equal(all().some(el=>el.textContent==='Cancelled. No completed receipt was created.'),true);

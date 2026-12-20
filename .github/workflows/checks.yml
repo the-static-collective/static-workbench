@@ -21,6 +21,19 @@ jobs:
           node-version: "24"
       - name: Install workbench and test dependencies
         run: python -m pip install -e '.[dev]'
+      - name: Checkout original JAR-VIS Source Council and MOTIF bridge
+        uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/JAR-VIS
+          ref: 20f5635d1a77956ff2d8b54398b4c25683a7b920
+          path: .compat/JAR-VIS
+          persist-credentials: false
+      - name: Human Terminal native reasoning adapter and original kernel
+        env:
+          TERMINAL_JARVIS_TEST_ROOT: ${{ github.workspace }}/.compat/JAR-VIS
+        run: |
+          node --test tests/terminal_reasoning.test.cjs
+          python -m pytest -q tests/test_terminal_reasoning.py
       - name: Python tests
         run: python -m pytest -q
       - name: Checkout pinned upstream Dogram for integration smoke
