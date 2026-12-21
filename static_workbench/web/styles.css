@@ -249,3 +249,10 @@ input:focus, select:focus { border-color: var(--green-dim); outline: 2px solid r
 .native-fuel-preview .raw-carrier { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; }
 #native-maxhinal-ride { display: grid; gap: 10px; overflow-wrap: anywhere; }
 #native-maxhinal-history { display: grid; justify-items: start; gap: 9px; }
+
+/* Book Study is a separate evidence desk, not a terminal command. */
+#book-study summary { cursor: pointer; font-weight: 700; padding-block: 0.35rem; }
+#book-study input, #book-study select, #book-study button { max-width: 100%; }
+#book-study [hidden] { display: none; }
+#book-study figure { margin: 0.75rem 0; overflow-wrap: anywhere; }
+#book-study blockquote { margin: 0.3rem 0; border-left: 2px solid var(--line); padding-left: 0.75rem; }

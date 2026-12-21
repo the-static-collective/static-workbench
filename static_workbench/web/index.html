@@ -91,6 +91,32 @@
           </div>
         </form>
       </article>
+      <article id="book-study" class="card terminal-compose" aria-label="Book Study">
+        <details>
+          <summary>Teach me from this book</summary>
+          <p class="muted">Drop one EPUB or text PDF here, or choose a file. Only the Workbench on this computer reads it.</p>
+          <input id="study-file" aria-label="Choose EPUB or PDF" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf">
+          <p id="study-status" role="status"></p>
+          <form id="study-query-form" hidden>
+            <label for="study-query">What do you want to find in this book?</label>
+            <input id="study-query" type="search" maxlength="250" required>
+            <button class="action-button">Find passages</button>
+          </form>
+          <div id="study-results" aria-live="polite"></div>
+          <form id="study-note-form" hidden>
+            <label for="study-kind">What did you learn or correct?</label>
+            <select id="study-kind">
+              <option value="language">Language</option>
+              <option value="relationship">Relationship</option>
+              <option value="skill">Skill to practice</option>
+              <option value="other">Other</option>
+            </select>
+            <textarea id="study-note" maxlength="600" rows="2" required aria-label="Your correction or study note"></textarea>
+            <button class="action-button">Save study note</button>
+            <button id="study-forget" type="button" class="quiet-button">Forget this book’s notes</button>
+          </form>
+        </details>
+      </article>
       <div id="humanterminal-result"></div>
       <section class="terminal-history-wrap">
         <div class="eyebrow">Sense-field history</div>
@@ -111,6 +137,7 @@
   <script src="/assets/dogram-impact.js" defer></script>
   <script src="/assets/groundkeeper.js" defer></script>
   <script src="/assets/living-lexicon.js" defer></script>
+  <script src="/assets/book-study.js" defer></script>
   <script src="/assets/app.js" defer></script>
 </body>
 </html>
