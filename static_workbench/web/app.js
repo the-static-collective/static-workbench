@@ -549,6 +549,7 @@ function renderHumanTerminal() {
   });
   if (state.apertureCurrent) $('#humanterminal-input').value = state.apertureCurrent.raw_text;
   window.LivingLexicon.mount($('#living-lexicon'), $('#humanterminal-input'));
+  window.BookStudy.mount($('#book-study'));
   updateParentLabel();
   renderApertureResult(state.apertureCurrent);
   renderApertureHistory();

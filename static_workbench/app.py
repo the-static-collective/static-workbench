@@ -50,6 +50,8 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
+from asyncio import Semaphore
 
 from . import __version__
 from .aperture import analyze_aperture
@@ -77,6 +79,7 @@ from .field_reseed_crossing import (
 )
 from .lifestream_inbox import MomentInbox
 from .journal import Journal, SenseFieldRecord
+from .book_intake import MAX_BOOK, BookError, BookReaderUnavailable, read_book
 from .house import build_house_status
 from .groundkeeper import make_receipt as groundkeeper_first_ignition
 from .machine import sample_machine
@@ -371,6 +374,40 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
     @app.get("/", include_in_schema=False)
     def index():
         return FileResponse(web_dir / "index.html")
+
+    book_slots = Semaphore(2)
+
+    @app.post("/api/human-terminal/learn-book")
+    async def learn_book(request: Request, kind: str):
+        host = request.headers.get("host", "")
+        loopback = {"127.0.0.1", "localhost", "::1"}
+        if (config.bind_host.lower() not in loopback or _host_name(host) not in loopback
+                or request.client is None or request.client.host not in loopback):
+            raise HTTPException(status_code=403, detail="Book study is available only on the local Workbench.")
+        if (request.headers.get("origin") != f"http://{host}"
+                or request.headers.get("x-workbench-study") != "book/v1"
+                or request.headers.get("content-type") != "application/octet-stream"):
+            raise HTTPException(status_code=403, detail="Open Book Study in your local Workbench.")
+        if kind not in ("epub", "pdf"):
+            raise HTTPException(status_code=400, detail="Choose a PDF or EPUB.")
+        length = request.headers.get("content-length", "")
+        if length and (not length.isascii() or not length.isdecimal() or len(length) > 10 or int(length) > MAX_BOOK):
+            raise HTTPException(status_code=413, detail="Choose a book no larger than 20 MiB.")
+        if book_slots.locked():
+            raise HTTPException(status_code=429, detail="Another book is being read. Try again shortly.")
+        async with book_slots:
+            data = bytearray()
+            async for chunk in request.stream():
+                if len(data) + len(chunk) > MAX_BOOK:
+                    raise HTTPException(status_code=413, detail="Choose a book no larger than 20 MiB.")
+                data.extend(chunk)
+            try:
+                result = await run_in_threadpool(read_book, bytes(data), kind)
+            except BookReaderUnavailable as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from None
+            except BookError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from None
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
 
     def _webz_registry():
         try:
