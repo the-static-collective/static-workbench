@@ -1,11 +1,13 @@
 """The runner must never turn unavailable or divergent behavior into a pass."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/python-route-trial.py"
 
@@ -27,6 +29,12 @@ class PythonRouteTests(unittest.TestCase):
             self.assertIn('path = "entry.rs"', manifest)
             self.assertNotIn("//!", manifest)
             self.assertEqual(entry.read_text(), emitted)
+
+    def test_direct_checkout_can_avoid_donor_packaged_ci_mode(self):
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"CI": "true"}):
+            argv = [sys.executable, "-c", "import os; print(os.getenv('CI'))"]
+            self.assertEqual(trial.command(argv, directory)["stdout"], "true\n")
+            self.assertEqual(trial.command(argv, directory, source_checkout=True)["stdout"], "None\n")
 
     def test_equality_checks_stdout_and_exit_code(self):
         source = {"exitCode": 0, "stdout": "3\n"}

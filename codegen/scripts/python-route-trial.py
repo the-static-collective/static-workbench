@@ -31,9 +31,12 @@ def package_version(name):
         return None
 
 
-def command(argv, cwd, *, pythonpath=None):
+def command(argv, cwd, *, pythonpath=None, source_checkout=False):
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
+    if source_checkout:
+        # py2many CI=true assumes wheel-layout imports, not a source checkout.
+        env.pop("CI", None)
     env["PYTHONNOUSERSITE"] = "1"
     if pythonpath is not None:
         env["PYTHONPATH"] = str(pythonpath)
@@ -109,7 +112,8 @@ def exercise(route, donor, case, source_file, work):
     if family == "py2many":
         # Formatting is optional; never change or fix the emitted source ourselves.
         translate = command([sys.executable, donor / "py2many.py", f"--{language}",
-                             "--ignore-formatter-errors", "--outdir", emitted, source_file], work)
+                             "--ignore-formatter-errors", "--outdir", emitted, source_file], work,
+                            source_checkout=True)
     elif family == "pytra":
         # This pinned CLI resolves its profiles relative to the checkout.
         translate = command([sys.executable, donor / "src/pytra-cli.py", "-build", source_file,
@@ -125,6 +129,8 @@ def exercise(route, donor, case, source_file, work):
     entry = emitted / (source_file.stem + suffix)
     if translate["exitCode"] != 0 or not entry.is_file():
         diagnostic = (translate["stderr"] + translate["stdout"]).lower()
+        if "modulenotfounderror:" in diagnostic:
+            return "tool_missing", "Translator could not import a required Python module"
         rc = ("unsupported" if any(s in diagnostic for s in (
             "astnotimplementederror", "not implemented", "unsupported node", "unsupported expression",
         )) else "translation_failed")
