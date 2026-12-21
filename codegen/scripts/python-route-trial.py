@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 
+from receipt_rules_generated import classify
+
 CATALOG = Path(__file__).resolve().parents[1] / "fixtures/python-routes.json"
 TIMEOUT = 90
 ANYHOW_VERSION = "1.0.100"
@@ -80,12 +82,17 @@ def prerequisite(route, donor):
     return None
 
 
+def verdict(*, baseline_ok=True, translation_ok=True, compile_ok=True, run_ok=True,
+            expected_stdout="", source_stdout="", target_stdout=""):
+    return classify({"baseline_ok": baseline_ok, "translation_ok": translation_ok,
+                     "compile_ok": compile_ok, "run_ok": run_ok, "expected_stdout": expected_stdout,
+                     "source_stdout": source_stdout, "target_stdout": target_stdout})
+
+
 def comparison(source, target, expected):
-    if target["exitCode"] != 0:
-        return "runtime_failed"
-    if (source["exitCode"], source["stdout"]) != (target["exitCode"], target["stdout"]):
-        return "mismatch"
-    return "pass" if target["stdout"] == expected else "mismatch"
+    return verdict(baseline_ok=source["exitCode"] == 0, run_ok=target["exitCode"] == 0,
+                   expected_stdout=expected, source_stdout=source["stdout"],
+                   target_stdout=target["stdout"])
 
 
 def py2many_rust_manifest(entry):
@@ -136,7 +143,7 @@ def exercise(route, donor, case, source_file, work):
             return "tool_missing", "Translator could not import a required Python module"
         rc = ("unsupported" if any(s in diagnostic for s in (
             "astnotimplementederror", "not implemented", "unsupported node", "unsupported expression",
-        )) else "translation_failed")
+        )) else verdict(translation_ok=False))
         return rc, ("Translator returned failure" if translate["exitCode"] != 0
                     else "Translator did not emit the expected entry")
     executable = work / "program"
@@ -144,7 +151,7 @@ def exercise(route, donor, case, source_file, work):
         try:
             manifest = py2many_rust_manifest(entry)
         except ValueError as error:
-            return "compile_failed", str(error)
+            return verdict(compile_ok=False), str(error)
         build = command(["cargo", "build", "--offline", "--manifest-path", manifest,
                          "--target-dir", work / "target"], emitted)
         executable = work / "target/debug/python_route_fixture"
@@ -169,7 +176,7 @@ def exercise(route, donor, case, source_file, work):
                      or "attempting to make an HTTP request" in build["stderr"])):
             return "tool_missing", "Cargo dependencies are absent from the offline cache"
         if build["exitCode"] != 0 or not executable.is_file():
-            return "compile_failed", ("Compiler returned failure" if build["exitCode"] != 0
+            return verdict(compile_ok=False), ("Compiler returned failure" if build["exitCode"] != 0
                                       else "Compiler did not produce the expected program")
     case["target"] = command(["node", entry] if build is None else [executable], work)
     return comparison(case["source"], case["target"], case["expectedStdout"]), None
@@ -300,7 +307,7 @@ def main():
                 case.update(variant=variant, translatorFlags=fixture["translatorFlags"])
                 work /= variant
             if source["exitCode"] != 0 or source["stdout"] != expected:
-                disposition, reason = "baseline_failed", "Original Python did not match the fixture expectation"
+                disposition, reason = verdict(baseline_ok=False), "Original Python did not match the fixture expectation"
             elif blocked:
                 disposition, reason = blocked
             else:

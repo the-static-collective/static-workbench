@@ -14,7 +14,8 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/python-route-trial.py"
 
 spec = importlib.util.spec_from_file_location("python_route_trial", SCRIPT)
 trial = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(trial)
+with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+    spec.loader.exec_module(trial)
 
 
 class PythonRouteTests(unittest.TestCase):

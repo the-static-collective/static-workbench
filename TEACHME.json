@@ -89,6 +89,25 @@
       ],
       "source": "codegen/scripts/translation-trial.ts",
       "state": "candidate"
+    },
+    {
+      "id": "codegen.portable-receipt-verdict",
+      "summary": "Generate the reviewed receipt decision rules in Python, TypeScript, and Rust",
+      "inputs": [
+        "committed-receipt-rulebook",
+        "python-node-typescript-rust-toolchains-for-parity"
+      ],
+      "outputs": [
+        "generated-verdict-functions",
+        "cross-language-verdict-receipt"
+      ],
+      "effects": [
+        "read-local-source",
+        "write-known-generated-files-only-with-write-flag",
+        "execute-fixed-parity-fixtures"
+      ],
+      "source": "codegen/scripts/portable-rules.py",
+      "state": "implemented"
     }
   ],
   "neighbors": [

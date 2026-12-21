@@ -106,8 +106,10 @@ jobs:
       - name: Install translator runtime dependencies (not translators)
         run: |
           python -m pip install --disable-pip-version-check -r codegen/python-route-requirements.txt
-      - name: Test missing-checkout and receipt behavior
-        run: python -m unittest discover -s codegen/tests -p 'test_*.py'
+      - name: Test rulebook boundaries and check generated source drift
+        run: |
+          python -m unittest discover -s codegen/tests -p 'test_*.py'
+          python codegen/scripts/portable-rules.py
       - name: Run every Python route against the unchanged fixture set
         run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python --require-attempts
       - name: Cache the exact Rust dependency emitted by guarded py2many fixtures
@@ -118,6 +120,16 @@ jobs:
         run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print --require-attempts --pytra-print
       - name: Generate Pytra’s print caches and repeat the same tests
         run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print-prepared --require-attempts --pytra-print-prepared
+      - name: Strict-typecheck and replay real receipts on all three verdict runtimes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rule-tools" --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          python codegen/scripts/check-portable-verdict.py \
+            --tsc "$RUNNER_TEMP/rule-tools/node_modules/.bin/tsc" \
+            --receipt outputs/codegen-python/python-routes.receipt.json \
+            --receipt outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json \
+            --receipt outputs/pytra-print/pytra-print.receipt.json \
+            --receipt outputs/pytra-print-prepared/pytra-print-prepared.receipt.json \
+            --output outputs/portable-verdict.receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -127,4 +139,5 @@ jobs:
             outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json
             outputs/pytra-print/pytra-print.receipt.json
             outputs/pytra-print-prepared/pytra-print-prepared.receipt.json
+            outputs/portable-verdict.receipt.json
           if-no-files-found: warn

@@ -34,3 +34,35 @@ Next integration: after these fixed trials pass, expose their narrowly defined i
 
 The [Python translation route pass](python-route-pass.md) runs 25 fixed source/target
 comparisons and emits a receipt for the passes and failures alike.
+
+## Portable receipt rules
+
+`rules/receipt-verdict.json` owns behavior, not just field shapes. It is an
+ordered list of typed comparisons over one flat record; the first matching
+branch wins. Version 1 accepts boolean and string fields, same-type
+equality/inequality, conjunction, and a default verdict. It limits evaluation
+to 32 rules of up to eight comparisons each. It emits branches directly;
+no general loops, arithmetic, imports, calls, or pasted expression strings are
+accepted. Invalid rulebooks get a validation error before any source is written.
+
+The generated Python function is used by the live Python route trial. The
+adapter supplies stage facts, and retains separate infrastructure dispositions
+such as `unsupported`, `skipped`, and `tool_missing`. A failed stage outranks
+stdout equality. Stdout comparison is exact after existing UTF-8 decoding:
+no trimming, newline conversion, or Unicode normalization. TypeScript and Rust
+are tested reusable outputs, not yet bindings in the Human Terminal UI.
+
+```sh
+python codegen/scripts/portable-rules.py          # fail if checked-in outputs drift
+python codegen/scripts/portable-rules.py --write  # after editing the rulebook
+python codegen/scripts/check-portable-verdict.py --tsc /path/to/tsc \
+  --receipt outputs/codegen-python/python-routes.receipt.json \
+  --output portable-verdict.receipt.json
+```
+
+Replays accept optional repeated `--receipt` arguments. The parity runner
+strict-typechecks TypeScript, executes it with Node 24, compiles and executes
+Rust, and compares every output with both Python and its expected verdict.
+The dedicated job replays all four Python-route receipts alongside the fixed
+edge-case suite. Quicktype remains the structural model generator, not the
+source of these behavioral rules.
