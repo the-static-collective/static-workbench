@@ -110,9 +110,15 @@ jobs:
         run: python -m unittest discover -s codegen/tests -p 'test_*.py'
       - name: Run every Python route against the unchanged fixture set
         run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python --require-attempts
+      - name: Cache the exact Rust dependency emitted by guarded py2many fixtures
+        run: cargo info anyhow@1.0.100
+      - name: Isolate entry-point shape and Transcrypt operator overloading
+        run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python-diagnostics --require-attempts --diagnostics
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: human-terminal-python-route-receipts
-          path: outputs/codegen-python/python-routes.receipt.json
+          path: |
+            outputs/codegen-python/python-routes.receipt.json
+            outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json
           if-no-files-found: warn

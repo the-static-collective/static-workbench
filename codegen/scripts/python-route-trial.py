@@ -8,12 +8,14 @@ import json
 import os
 import re
 from pathlib import Path
+from textwrap import indent
 import shutil
 import subprocess
 import sys
 
 CATALOG = Path(__file__).resolve().parents[1] / "fixtures/python-routes.json"
 TIMEOUT = 90
+ANYHOW_VERSION = "1.0.100"
 TOOLS = {
     "python.py2many.rust": ("cargo", "rustc"),
     "python.py2many.cpp": ("g++",),
@@ -96,6 +98,7 @@ def py2many_rust_manifest(entry):
     manifest = "\n".join(re.sub(r"^ *//! ?", "", line) for line in block[1].splitlines())
     if "[package]" not in manifest:
         raise ValueError("py2many embedded Cargo manifest lacks [package]")
+    manifest = manifest.replace('anyhow = "*"', f'anyhow = "={ANYHOW_VERSION}"')
     manifest = manifest.replace("[package]", '[package]\nname = "python_route_fixture"', 1)
     manifest += f'\n[workspace]\n[[bin]]\nname = "python_route_fixture"\npath = "{entry.name}"\n'
     file = entry.with_name("Cargo.toml")
@@ -119,9 +122,9 @@ def exercise(route, donor, case, source_file, work):
         translate = command([sys.executable, donor / "src/pytra-cli.py", "-build", source_file,
                              "--target", language, "-o", emitted], donor)
     else:
-        # Node console parent and unminified ESM, with default Python semantic flags.
+        # Node console parent and unminified ESM; only the diagnostic can opt into -o.
         translate = command([sys.executable, "-m", "transcrypt", "-b", "-n", "-p", ".none",
-                             "-od", emitted, source_file], work, pythonpath=donor)
+                             *case.get("translatorFlags", []), "-od", emitted, source_file], work, pythonpath=donor)
     case["translation"] = translate
     case["generated"] = {str(p.relative_to(emitted)): digest(p.read_bytes())
                          for p in sorted(emitted.rglob("*")) if p.is_file()}
@@ -145,6 +148,7 @@ def exercise(route, donor, case, source_file, work):
         build = command(["cargo", "build", "--offline", "--manifest-path", manifest,
                          "--target-dir", work / "target"], emitted)
         executable = work / "target/debug/python_route_fixture"
+        case["cargoManifestSha256"] = digest(manifest.read_bytes())
     elif family == "pytra" and language == "rs":
         build = command(["rustc", "--edition=2021", entry, "-o", executable], work)
     elif language == "cpp":
@@ -160,11 +164,35 @@ def exercise(route, donor, case, source_file, work):
         build = None
     if build is not None:
         case["compile"] = build
+        if (family == "py2many" and language == "rust" and build["exitCode"] != 0
+                and ("no matching package named" in build["stderr"]
+                     or "attempting to make an HTTP request" in build["stderr"])):
+            return "tool_missing", "Cargo dependencies are absent from the offline cache"
         if build["exitCode"] != 0 or not executable.is_file():
             return "compile_failed", ("Compiler returned failure" if build["exitCode"] != 0
                                       else "Compiler did not produce the expected program")
     case["target"] = command(["node", entry] if build is None else [executable], work)
     return comparison(case["source"], case["target"], case["expectedStdout"]), None
+
+
+def trials(catalog, route_id, diagnostics):
+    if not diagnostics:
+        return catalog["fixtures"]
+    if route_id == "python.transcrypt.javascript":
+        truth = next(f for f in catalog["fixtures"] if f["id"] == "truth-index")
+        return [dict(truth, variant="default", translatorFlags=[]),
+                dict(truth, variant="operator-overloading", translatorFlags=["-o"])]
+    arithmetic = next(f for f in catalog["fixtures"] if f["id"] == "arithmetic")
+    definition, call = arithmetic["source"].rsplit("\n", 2)[:2]
+    guard = 'if __name__ == "__main__":\n'
+    return [
+        dict(arithmetic, variant="baseline", translatorFlags=[]),
+        dict(arithmetic, variant="guard-only", translatorFlags=[],
+             source=definition + "\n" + guard + indent(call, "    ") + "\n"),
+        dict(arithmetic, variant="guarded-main", translatorFlags=[],
+             source=definition + "\n\ndef main() -> None:\n" + indent(call, "    ")
+             + "\n\n" + guard + "    main()\n"),
+    ]
 
 
 def main():
@@ -174,6 +202,8 @@ def main():
     parser.add_argument("--require-all-pass", action="store_true", help="Exit 1 unless every pair passes")
     parser.add_argument("--require-attempts", action="store_true",
                         help="Exit 1 on missing prerequisites, invalid baselines or runner errors")
+    parser.add_argument("--diagnostics", action="store_true",
+                        help="Run fixed entry-point and Transcrypt flag controls separately")
     args = parser.parse_args()
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
     out = args.output.resolve()
@@ -181,30 +211,37 @@ def main():
     sources = out / "source"
     sources.mkdir()
     baselines = {}
-    for fixture in catalog["fixtures"]:
-        source_file = sources / (fixture["id"].replace("-", "_") + ".py")
-        data = fixture["source"].encode("utf-8")
-        source_file.write_bytes(data)
-        baselines[fixture["id"]] = (source_file, digest(data),
-                                     command([sys.executable, "-I", source_file], sources))
-
     cases = []
     for route in catalog["routes"]:
         donor = args.donors.resolve() / route["donor"].split("/")[1]
         blocked = prerequisite(route, donor)
-        for fixture in catalog["fixtures"]:
-            source_file, sha, source = baselines[fixture["id"]]
+        for fixture in trials(catalog, route["id"], args.diagnostics):
+            variant = fixture.get("variant")
+            key = (fixture["id"], variant)
+            if key not in baselines:
+                # Keep the filename stem identical; only source or flags should vary.
+                source_dir = sources / variant if variant else sources
+                source_dir.mkdir(exist_ok=True)
+                source_file = source_dir / (fixture["id"].replace("-", "_") + ".py")
+                data = fixture["source"].encode("utf-8")
+                source_file.write_bytes(data)
+                baselines[key] = (source_file, digest(data),
+                                  command([sys.executable, "-I", source_file], source_dir))
+            source_file, sha, source = baselines[key]
             expected = fixture["stdout"]
             case = {"route": route["id"], "fixture": fixture["id"], "sourceSha256": sha,
                     "source": source, "expectedStdout": expected}
+            work = out / route["id"] / fixture["id"]
+            if variant:
+                case.update(variant=variant, translatorFlags=fixture["translatorFlags"])
+                work /= variant
             if source["exitCode"] != 0 or source["stdout"] != expected:
                 disposition, reason = "baseline_failed", "Original Python did not match the fixture expectation"
             elif blocked:
                 disposition, reason = blocked
             else:
                 try:
-                    disposition, reason = exercise(route, donor, case, source_file,
-                                                   out / route["id"] / fixture["id"])
+                    disposition, reason = exercise(route, donor, case, source_file, work)
                 except OSError as error:
                     disposition, reason = "harness_error", str(error)
             case["disposition"] = disposition
@@ -230,7 +267,10 @@ def main():
                "catalogSha256": digest(CATALOG.read_bytes()), "versions": versions,
                "routes": catalog["routes"], "pairs": len(cases), "counts": counts,
                "allPassed": all_passed, "attemptsComplete": attempts_complete, "cases": cases}
-    file = out / "python-routes.receipt.json"
+    if args.diagnostics:
+        receipt["schema"] = "static.codegen-python-route-diagnostics-receipt/v1"
+    file = out / ("python-routes-diagnostics.receipt.json" if args.diagnostics
+                  else "python-routes.receipt.json")
     file.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{file}: {len(cases)} pairs, {json.dumps(counts, sort_keys=True)}")
     return int((args.require_all_pass and not all_passed)

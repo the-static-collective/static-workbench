@@ -61,3 +61,36 @@ fixture. The fixture set was not adapted to get passing results.
 
 Treat each supported conversion as an independently tested directed edge. Haxe and Fable are source-language hubs with multiple output targets; C2Rust is a specialized C-to-Rust migration tool. A path composed from multiple translators is a new route and needs end-to-end behavior evidence; edge availability does not establish arbitrary-language transitivity.
 
+
+## Iteration 2: change one thing at a time
+
+The original 25-pair run is unchanged. Run the separate 14-pair diagnostic
+against the same donor pins to reproduce the entry-point and flag comparison:
+
+```sh
+cargo info anyhow@1.0.100
+python codegen/scripts/python-route-trial.py .compat outputs/codegen-python-diagnostics --require-attempts --diagnostics
+```
+
+The diagnostic rechecks arithmetic at module scope and runs it with a
+`__main__` guard and with a guarded `main()` function. All three CPython
+controls must still print `5`. Transcrypt receives the exact same
+truth-index source twice; the only compiler flag difference is `-o`.
+The Rust adapter pins py2many's emitted wildcard `anyhow` dependency before
+its offline build. An absent dependency is a prerequisite failure, not a
+compiler verdict. No emitted source is edited. The diagnostic receipt is
+archived alongside, not in place of, the baseline.
+
+| Native arithmetic route | Module scope | Guard only | Guarded `main()` |
+|---|---|---|---|
+| py2many → Rust | Compile failure | Pass | Pass |
+| py2many → C++ | Compile failure | Pass | Pass |
+| Pytra → Rust | Empty stdout | Unresolved `print` | Unresolved `print` |
+| Pytra → C++ | Empty stdout | Unresolved `print` | Unresolved `print` |
+
+Transcrypt default emitted `None`; enabling `-o` emitted the expected `3`.
+Overall: five passes, six compile failures, and three stdout mismatches
+out of 14 attempts. The smallest verified change for py2many arithmetic
+is the guard, not a new function. For Pytra the next control should isolate
+numeric output/builtin resolution from arithmetic instead of trying more entry shapes.
+These results do not promote any route or justify changing a default flag.

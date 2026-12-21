@@ -22,11 +22,12 @@ class PythonRouteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
             entry = base / "entry.rs"
-            emitted = '        //! ```cargo\n        //! [package]\n        //! edition = "2021"\n        //! [dependencies]\n        //! ```\nfn main() {}\n'
+            emitted = '        //! ```cargo\n        //! [package]\n        //! edition = "2021"\n        //! [dependencies]\n        //! anyhow = "*"\n        //! ```\nfn main() {}\n'
             entry.write_text(emitted)
             manifest = trial.py2many_rust_manifest(entry).read_text()
             self.assertIn('edition = "2021"', manifest)
             self.assertIn('path = "entry.rs"', manifest)
+            self.assertIn('anyhow = "=1.0.100"', manifest)
             self.assertNotIn("//!", manifest)
             self.assertEqual(entry.read_text(), emitted)
 
@@ -41,6 +42,24 @@ class PythonRouteTests(unittest.TestCase):
         self.assertEqual(trial.comparison(source, source, "3\n"), "pass")
         self.assertEqual(trial.comparison(source, {"exitCode": 0, "stdout": ""}, "3\n"), "mismatch")
         self.assertEqual(trial.comparison(source, {"exitCode": 1, "stdout": "3\n"}, "3\n"), "runtime_failed")
+
+    def test_diagnostics_pair_controls_without_replacing_the_baseline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            result = subprocess.run(
+                [sys.executable, SCRIPT, base / "missing", base / "receipt", "--diagnostics"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            d = json.loads((base / "receipt/python-routes-diagnostics.receipt.json").read_text())
+            self.assertEqual(d["pairs"], 14)
+            rust = [c for c in d["cases"] if c["route"] == "python.py2many.rust"]
+            self.assertEqual([c["variant"] for c in rust], ["baseline", "guard-only", "guarded-main"])
+            self.assertEqual([c["source"]["stdout"] for c in rust], ["5\n"] * 3)
+            js = [c for c in d["cases"] if c["route"] == "python.transcrypt.javascript"]
+            self.assertEqual([c["variant"] for c in js], ["default", "operator-overloading"])
+            self.assertEqual(js[0]["sourceSha256"], js[1]["sourceSha256"])
+            self.assertEqual([c["translatorFlags"] for c in js], [[], ["-o"]])
 
     def test_missing_checkouts_still_count_all_pairs_and_fail_strict_mode(self):
         with tempfile.TemporaryDirectory() as directory:
