@@ -2,12 +2,14 @@
 """Replay visible receipt facts through Python, TypeScript, and compiled Rust."""
 import argparse
 import json
+from itertools import product
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 
-from receipt_rules_generated import Facts, classify
+import receipt_rules_generated
+import worksheet_rules_generated
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUSES = {"baseline_failed", "translation_failed", "compile_failed", "runtime_failed", "pass", "mismatch"}
@@ -43,17 +45,19 @@ def rust_value(value):
     return f"std::str::from_utf8(&[{octets}]).unwrap()"
 
 
-def check(cases, compiler):
+def check(cases, compiler, *, worksheet=False):
+    stem = "worksheet_rules" if worksheet else "receipt_rules"
+    module = worksheet_rules_generated if worksheet else receipt_rules_generated
     payloads = [c["facts"] for c in cases]
-    fields = Facts.__annotations__
+    fields = module.Facts.__annotations__
     for case, payload in zip(cases, payloads):
         if (not isinstance(payload, dict) or payload.keys() != fields.keys()
                 or any(type(payload[key]) is not kind for key, kind in fields.items())):
             raise ValueError(f"{case['id']}: facts do not match the generated record")
     with tempfile.TemporaryDirectory() as d:
         work = Path(d)
-        shutil.copyfile(ROOT / "generated/receipt_rules.mts", work / "receipt_rules.mts")
-        shutil.copyfile(ROOT / "generated/receipt_rules.rs", work / "receipt_rules.rs")
+        shutil.copyfile(ROOT / f"generated/{stem}.mts", work / "receipt_rules.mts")
+        shutil.copyfile(ROOT / f"generated/{stem}.rs", work / "receipt_rules.rs")
         command([compiler, "--strict", "--noEmit", "--target", "ES2022", "receipt_rules.mts"], work)
         (work / "facts.json").write_text(json.dumps(payloads), encoding="utf-8")
         (work / "replay.mts").write_text(
@@ -72,7 +76,7 @@ def check(cases, compiler):
         (work / "replay.rs").write_text("\n".join(constructs) + "\n", encoding="utf-8")
         command(["rustc", "--edition=2021", "replay.rs", "-o", "replay"], work)
         rust = command([str(work / "replay")], work).splitlines()
-    python = [classify(c) for c in payloads]
+    python = [module.classify(c) for c in payloads]
     for language, actual in (("Python", python), ("TypeScript", ts), ("Rust", rust)):
         if len(actual) != len(cases):
             raise ValueError(f"{language} returned {len(actual)} verdicts for {len(cases)} cases")
@@ -87,8 +91,12 @@ def main():
     parser.add_argument("--tsc", required=True, type=lambda x: str(Path(x).resolve()))
     parser.add_argument("--receipt", action="append", default=[], type=Path)
     parser.add_argument("--output", required=True, type=Path, help="New evidence JSON file")
+    parser.add_argument("--worksheet", action="store_true", help="Check the complete worksheet decision table")
     args = parser.parse_args()
-    cases = json.loads((ROOT / "fixtures/receipt-verdict.json").read_text(encoding="utf-8"))
+    if args.worksheet and args.receipt:
+        parser.error("Translation receipts cannot be used for worksheet parity")
+    fixture = "worksheet-next" if args.worksheet else "receipt-verdict"
+    cases = json.loads((ROOT / f"fixtures/{fixture}.json").read_text(encoding="utf-8"))
     hand_written = len(cases)
     omitted = []
     for path in args.receipt:
@@ -102,13 +110,23 @@ def main():
             if status not in STATUSES:
                 raise ValueError(f"{label}: unknown disposition {status}")
             cases.append({"id": label, "facts": from_receipt(case), "expected": status})
-    verdicts = check(cases, args.tsc)
+    if args.worksheet:
+        fields = sorted(worksheet_rules_generated.Facts.__annotations__)
+        observed = {tuple(c["facts"][field] for field in fields) for c in cases}
+        required = set(product((False, True), repeat=len(fields)))
+        if observed != required or len(cases) != len(required):
+            raise ValueError("Worksheet parity requires one fixture for each boolean combination")
+    verdicts = check(cases, args.tsc, worksheet=args.worksheet)
+    if args.worksheet:
+        for c, row in zip(cases, verdicts):
+            row["facts"] = c["facts"]
     with args.output.open("x", encoding="utf-8") as output:
         output.write(json.dumps({"schema": "static.receipt-verdict-parity/v1",
+                                 "rulebook": fixture,
                                  "runtimes": ["Python", "TypeScript (Node)", "Rust"],
                                  "handwritten": hand_written, "replayed": len(cases) - hand_written,
                                  "outsideRulebook": omitted, "cases": verdicts}, indent=2) + "\n")
-    print(f"All three runtimes matched {len(cases)} verdicts "
+    print(f"All three runtimes matched {len(cases)} {fixture} verdicts "
           f"({hand_written} shared fixtures, {len(cases) - hand_written} receipt replays).")
 
 

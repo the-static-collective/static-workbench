@@ -130,6 +130,9 @@ jobs:
             --receipt outputs/pytra-print/pytra-print.receipt.json \
             --receipt outputs/pytra-print-prepared/pytra-print-prepared.receipt.json \
             --output outputs/portable-verdict.receipt.json
+          python codegen/scripts/check-portable-verdict.py --worksheet \
+            --tsc "$RUNNER_TEMP/rule-tools/node_modules/.bin/tsc" \
+            --output outputs/worksheet-next.receipt.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -140,4 +143,5 @@ jobs:
             outputs/pytra-print/pytra-print.receipt.json
             outputs/pytra-print-prepared/pytra-print-prepared.receipt.json
             outputs/portable-verdict.receipt.json
+            outputs/worksheet-next.receipt.json
           if-no-files-found: warn

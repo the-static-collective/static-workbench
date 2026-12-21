@@ -6,12 +6,10 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-RULEBOOK = ROOT / "rules/receipt-verdict.json"
-OUTPUTS = {
-    "py": ROOT / "scripts/receipt_rules_generated.py",
-    "ts": ROOT / "generated/receipt_rules.mts",
-    "rs": ROOT / "generated/receipt_rules.rs",
-}
+RULEBOOKS = {"receipt_rules": "receipt-verdict", "worksheet_rules": "worksheet-next"}
+LEXICON = ROOT.parent / "static_workbench/web/living-lexicon.js"
+BEGIN = "// BEGIN GENERATED WORKSHEET NEXT RULE"
+END = "// END GENERATED WORKSHEET NEXT RULE"
 NAMES = re.compile(r"[a-z][a-z0-9_]{0,63}\Z")
 
 
@@ -101,34 +99,51 @@ def render(spec):
             clauses.append(f"{ref(t['left'])} {op} {right}")
         return (" and " if lang == "py" else " && ").join(clauses)
 
+    js = ["function classifyWorksheetNext(r){"]
     for rule in rules:
         terms, result = rule["all"], json.dumps(rule["return"])
         py.extend([f"    if {expression(terms, 'py')}:", f"        return {result}"])
         ts.append(f"  if ({expression(terms, 'ts')}) return {result};")
+        js.append(f" if ({expression(terms, 'ts')}) return {result};")
         rs.extend([f"    if {expression(terms, 'rs')} {{", f"        return {result};", "    }"])
     py.append(f"    return {json.dumps(default)}")
     ts.extend([f"  return {json.dumps(default)};", "}"])
     rs.extend([f"    {json.dumps(default)}", "}"])
+    js.extend([f" return {json.dumps(default)};", "}"])
     return {k: ("\n".join(v) + "\n").encode("utf-8")
-            for k, v in (("py", py), ("ts", ts), ("rs", rs))}
+            for k, v in (("py", py), ("ts", ts), ("rs", rs), ("js", js))}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="Regenerate committed outputs; default checks drift")
     args = parser.parse_args()
+    pending = {}
     try:
-        files = render(json.loads(RULEBOOK.read_text(encoding="utf-8"), object_pairs_hook=unique_object))
-    except ValueError as error:
-        parser.error(f"Cannot compile this rulebook: {error}")
-    for kind, content in files.items():
-        path = OUTPUTS[kind]
+        for stem, name in RULEBOOKS.items():
+            rulebook = ROOT / f"rules/{name}.json"
+            files = render(json.loads(rulebook.read_text(encoding="utf-8"), object_pairs_hook=unique_object))
+            pending.update({
+                ROOT / f"scripts/{stem}_generated.py": files["py"],
+                ROOT / f"generated/{stem}.mts": files["ts"],
+                ROOT / f"generated/{stem}.rs": files["rs"],
+            })
+            if stem == "worksheet_rules":
+                content = LEXICON.read_bytes()
+                begin, end = BEGIN.encode() + b"\n", END.encode() + b"\n"
+                must(content.count(begin) == content.count(end) == 1, "Expected one worksheet rule marker pair")
+                left, rest = content.split(begin)
+                _, right = rest.split(end)
+                pending[LEXICON] = left + begin + files["js"] + end + right
+    except (ValueError, OSError) as error:
+        parser.error(f"Cannot compile rulebooks: {error}")
+    for path, content in pending.items():
         if args.write:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(content)
         elif not path.is_file() or path.read_bytes() != content:
             parser.error(f"{path.name} is stale; run portable-rules.py --write")
-    print("Python, TypeScript, and Rust rule sources " + ("generated" if args.write else "match"))
+    print("Python, TypeScript, Rust, and embedded browser rule sources " + ("generated" if args.write else "match"))
 
 
 if __name__ == "__main__":

@@ -65,8 +65,10 @@ test('worksheet UI preserves notes on re-entry and renders through the original 
   append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=[...nodes];}
   setAttribute(k,v){this[k]=v;}addEventListener(k,f){(this.handlers[k]??=[]).push(f);}
   async emit(k){for(const f of this.handlers[k]||[])await f();}
+  focus(){focused=this;}
   click(){if(this.tag==='a'){downloads.push({name:this.download,blob:blobs.get(this.href)});return;}return this.emit('click');}
  }
+ let focused;
  const downloads=[],blobs=new Map(),document={createElement:t=>new El(t)},host=new El('main'),input=new El('textarea'),module={exports:{}};
  const crypto=require('node:crypto').webcrypto;
  const source=await fs.readFile(path.join(__dirname,'../static_workbench/web/living-lexicon.js'),'utf8');
@@ -84,7 +86,12 @@ test('worksheet UI preserves notes on re-entry and renders through the original 
  const [primary,,importer]=all().filter(el=>el.tag==='input'&&el.type==='file');
  importer.files=[{size:100,text:async()=>JSON.stringify(receipt([row('old.epub')]))}];await importer.emit('change');
  primary.files=[{name:'new.epub',size:1,arrayBuffer:async()=>Uint8Array.of(1).buffer}];await primary.emit('change');await button('Run locally').click();
- const firstCheck=all().find(el=>el.type==='checkbox');firstCheck.checked=true;await firstCheck.emit('change');
+ const firstCheck=all().find(el=>el.type==='checkbox');
+ await button('Go to this check').click();assert.equal(focused,firstCheck);
+ firstCheck.checked=true;await firstCheck.emit('change');
+ assert.ok(all().some(el=>el.textContent.startsWith('Next step: Start with a missing reference file: old.epub')));
+ await button('Go to review notes').click();
+ assert.equal(focused,all().filter(el=>el.tag==='textarea')[1]);
  const firstNote=all().find(el=>el.tag==='textarea');firstNote.value='<script>review note</script>';await firstNote.emit('input');
  await button('Download worksheet').click();
  const saved=JSON.parse(downloads.at(-1).blob.parts[0]);
@@ -93,7 +100,7 @@ test('worksheet UI preserves notes on re-entry and renders through the original 
  assert.equal(all().find(el=>el.tag==='textarea').value,'<script>review note</script>');
  await button('Prepare verification files locally').click();
  assert.ok(button('Download html_workpage'));await button('Download html_workpage').click();
- const html=downloads.at(-1).blob.parts[0];assert.match(html,/&lt;script&gt;review note/);assert.doesNotMatch(html,/<script>review note/);
+ const html=downloads.at(-1).blob.parts[0];assert.match(html,/Next step: Start with a missing reference file: old\.epub/);assert.match(html,/&lt;script&gt;review note/);assert.doesNotMatch(html,/<script>review note/);
  const note=all().find(el=>el.tag==='textarea');note.value='changed review';await note.emit('input');
  assert.equal(button('Download html_workpage'),undefined);
  const pending=button('Prepare verification files locally').click();note.value='changed while rendering';await note.emit('input');await pending;
@@ -110,4 +117,32 @@ test('fresh reference-folder manifests can become a resumable backup worksheet',
  assert.equal(w.assessment.manifestCriteriaMet,true);
  assert.equal(L.readWorksheet(JSON.stringify(w)).previous.manifest[0].path,'same.epub');
  assert.equal(L.infer('review changes').status,'planned');
+});
+
+test('worksheet gives one next step and never lets review marks hide a missing backup file',()=>{
+ const before=receipt([row('lost.epub'),row('edited.epub')]);
+ const w=L.collectionWorksheet(receipt([row('edited.epub','b')]),before);
+ assert.equal(L.worksheetStatus(w).nextAction.kind,'confirm_scope');
+ w.checks[0].reviewed=true;
+ assert.equal(L.worksheetStatus(w).nextAction.kind,'investigate_missing');
+ assert.match(L.worksheetStatus(w).nextAction.text,/lost\.epub/);
+ w.checks.forEach(c=>c.reviewed=true);
+ w.nextAction={kind:'save_worksheet'};
+ w.assessment.manifestCriteriaMet=true;
+ const s=L.worksheetStatus(w);
+ assert.equal(s.nextAction.kind,'investigate_missing');
+ assert.equal(s.recordedCriteriaSatisfied,false);
+ assert.equal(s.independentlyVerified,false);
+ assert.match(L.worksheetSpec(w,'fixture').checklist_items[2],/Next step:.*lost\.epub/);
+});
+
+test('worksheet advances from scope to the first unreviewed check, then offers the saved record',()=>{
+ const w=L.collectionWorksheet(receipt([row('a.epub')]),receipt([row('a.epub')]));
+ w.checks[0].reviewed=true;
+ assert.equal(L.worksheetStatus(w).nextAction.checkId,'missing');
+ w.checks.forEach(c=>c.reviewed=true);
+ const s=L.worksheetStatus(w);
+ assert.equal(s.nextAction.kind,'save_worksheet');
+ assert.equal(s.recordedCriteriaSatisfied,true);
+ assert.equal(s.independentlyVerified,false);
 });

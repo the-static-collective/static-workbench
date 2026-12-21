@@ -315,19 +315,38 @@ function readWorksheet(value){
  });
  return fresh;
 }
-function worksheetStatus(value){
- const w=readWorksheet(value),reviewed=w.checks.filter(c=>c.reviewed).length;
- return {reviewed,total:w.checks.length,manifestCriteriaMet:w.assessment.manifestCriteriaMet,recordedCriteriaSatisfied:w.assessment.manifestCriteriaMet&&reviewed===w.checks.length,independentlyVerified:false};
+// BEGIN GENERATED WORKSHEET NEXT RULE
+function classifyWorksheetNext(r){
+ if (r["scope_reviewed"] === false) return "confirm_scope";
+ if (r["backup_missing"] === true) return "investigate_missing";
+ if (r["backup_changed"] === true) return "investigate_changed";
+ if (r["review_remaining"] === true) return "review_next";
+ return "save_worksheet";
 }
+// END GENERATED WORKSHEET NEXT RULE
+function worksheetReview(w){
+ const reviewed=w.checks.filter(c=>c.reviewed).length, pending=w.checks.find(c=>!c.reviewed);
+ const backup=w.goal.id==='verify-backup', missing=w.comparison?.missingFromPrimary||[], changed=w.comparison?.changed||[];
+ const kind=classifyWorksheetNext({scope_reviewed:w.checks.find(c=>c.id==='scope')?.reviewed===true,
+  backup_missing:backup&&missing.length>0,backup_changed:backup&&changed.length>0,review_remaining:!!pending});
+ let nextAction={kind,checkId:null,text:'Download the worksheet to keep a record of this review.'};
+ if(kind==='confirm_scope')nextAction={kind,checkId:'scope',text:'Confirm these folders and exclusions cover what you meant to check.'};
+ if(kind==='investigate_missing')nextAction={kind,checkId:'missing',text:'Start with a missing reference file: '+missing[0]+' ('+missing.length+' missing). Recheck the backup after resolving it.'};
+ if(kind==='investigate_changed')nextAction={kind,checkId:'changed',text:'Compare the backup copy with the reference for '+changed[0]+' ('+changed.length+' changed). Recheck after resolving it.'};
+ if(kind==='review_next')nextAction={kind,checkId:pending.id,text:pending.label};
+ return {reviewed,total:w.checks.length,manifestCriteriaMet:w.assessment.manifestCriteriaMet,
+  recordedCriteriaSatisfied:w.assessment.manifestCriteriaMet&&reviewed===w.checks.length,independentlyVerified:false,nextAction};
+}
+function worksheetStatus(value){return worksheetReview(readWorksheet(value));}
 function worksheetSpec(value,contractId){
- const w=readWorksheet(value),s=worksheetStatus(w);
+ const w=readWorksheet(value),s=worksheetReview(w);
  const counts=w.assessment.counts;
  const summary=counts?'Missing '+counts.missingFromPrimary+', changed '+counts.changed+', added '+counts.onlyInPrimary+'.':'Duplicate groups '+w.assessment.duplicateGroups+'.';
  return {
   schema:'motif.local-work-spec/v1',domain:'generic',goal_contract_id:contractId,
   goal_contract:{completion_statement:w.goal.done},
   allowed_outputs:['checklist','csv_tracker','unsent_message','html_workpage'],
-  checklist_items:[w.goal.label,summary,...w.checks.map(c=>(c.reviewed?'REVIEW RECORDED: ':'TO REVIEW: ')+c.label+(c.note?' Note: '+c.note.slice(0,180):'')),'Manifest criteria '+(s.manifestCriteriaMet?'met':'not met')+'; self-recorded review '+s.reviewed+'/'+s.total+'. No independent verification.'],
+  checklist_items:[w.goal.label,summary,'Next step: '+s.nextAction.text,...w.checks.map(c=>(c.reviewed?'REVIEW RECORDED: ':'TO REVIEW: ')+c.label+(c.note?' Note: '+c.note.slice(0,180):'')),'Manifest criteria '+(s.manifestCriteriaMet?'met':'not met')+'; self-recorded review '+s.reviewed+'/'+s.total+'. No independent verification.'],
   tracking_fields:['kind','path','previous_sha256','current_sha256','reviewed','note'],
   message_subject:'Collection verification worksheet',
   message_draft:'Local collection review only. No message delivery requested.',
@@ -447,11 +466,22 @@ function mount(host,input){
   const url=URL.createObjectURL(blob),a=make('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  function showWorksheet(value){
-  const section=make('section'),record=make('p'),packetArea=make('div');
-  section.append(make('h3','Verification worksheet'),make('p','Goal: '+value.worksheet.goal.label),make('p',value.worksheet.goal.done),record);
+  const section=make('section'),record=make('p'),next=make('p'),nextControl=make('div'),packetArea=make('div'),reviewControls=new Map();
+  next.setAttribute('aria-live','polite');
+  section.append(make('h3','Verification worksheet'),make('p','Goal: '+value.worksheet.goal.label),make('p',value.worksheet.goal.done),record,next,nextControl);
   function update(){
    const state=worksheetStatus(value.worksheet);
    record.textContent='Manifest criteria '+(state.manifestCriteriaMet?'met':'not met')+' · review recorded '+state.reviewed+'/'+state.total+'. '+(state.recordedCriteriaSatisfied?'Recorded criteria satisfied. ':'')+'Saved review is not independent verification.';
+   next.textContent='Next step: '+state.nextAction.text;
+   const controls=reviewControls.get(state.nextAction.checkId);
+   const investigate=state.nextAction.kind.startsWith('investigate_');
+   const target=investigate?controls?.note:controls?.box;
+   // Do not replace a focused affordance on note edits; only update it when the action changes.
+   const action=state.nextAction.kind+':'+state.nextAction.checkId;
+   if(nextControl.action!==action){
+    nextControl.action=action;nextControl.replaceChildren();
+    if(target)nextControl.append(button(investigate?'Go to review notes':'Go to this check',()=>target.focus()));
+   }
    delete value.workpacket;packetArea.replaceChildren();
   }
   for(const item of value.worksheet.checks){
@@ -459,6 +489,7 @@ function mount(host,input){
    const note=make('textarea');note.value=item.note;note.maxLength=1000;note.placeholder='Evidence or follow-up note';
    box.addEventListener('change',()=>{item.reviewed=box.checked;update();});
    note.addEventListener('input',()=>{item.note=note.value;update();});
+   reviewControls.set(item.id,{box,note});
    section.append(label(item.label,box),label('Review note',note));
   }
   const prepared=value.workpacket;update();value.workpacket=prepared;

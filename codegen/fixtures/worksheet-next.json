@@ -1,0 +1,18 @@
+[
+  {"id": "worksheet-0000", "facts": {"scope_reviewed": false, "backup_missing": false, "backup_changed": false, "review_remaining": false}, "expected": "confirm_scope"},
+  {"id": "worksheet-0001", "facts": {"scope_reviewed": false, "backup_missing": false, "backup_changed": false, "review_remaining": true}, "expected": "confirm_scope"},
+  {"id": "worksheet-0010", "facts": {"scope_reviewed": false, "backup_missing": false, "backup_changed": true, "review_remaining": false}, "expected": "confirm_scope"},
+  {"id": "worksheet-0011", "facts": {"scope_reviewed": false, "backup_missing": false, "backup_changed": true, "review_remaining": true}, "expected": "confirm_scope"},
+  {"id": "worksheet-0100", "facts": {"scope_reviewed": false, "backup_missing": true, "backup_changed": false, "review_remaining": false}, "expected": "confirm_scope"},
+  {"id": "worksheet-0101", "facts": {"scope_reviewed": false, "backup_missing": true, "backup_changed": false, "review_remaining": true}, "expected": "confirm_scope"},
+  {"id": "worksheet-0110", "facts": {"scope_reviewed": false, "backup_missing": true, "backup_changed": true, "review_remaining": false}, "expected": "confirm_scope"},
+  {"id": "worksheet-0111", "facts": {"scope_reviewed": false, "backup_missing": true, "backup_changed": true, "review_remaining": true}, "expected": "confirm_scope"},
+  {"id": "worksheet-1000", "facts": {"scope_reviewed": true, "backup_missing": false, "backup_changed": false, "review_remaining": false}, "expected": "save_worksheet"},
+  {"id": "worksheet-1001", "facts": {"scope_reviewed": true, "backup_missing": false, "backup_changed": false, "review_remaining": true}, "expected": "review_next"},
+  {"id": "worksheet-1010", "facts": {"scope_reviewed": true, "backup_missing": false, "backup_changed": true, "review_remaining": false}, "expected": "investigate_changed"},
+  {"id": "worksheet-1011", "facts": {"scope_reviewed": true, "backup_missing": false, "backup_changed": true, "review_remaining": true}, "expected": "investigate_changed"},
+  {"id": "worksheet-1100", "facts": {"scope_reviewed": true, "backup_missing": true, "backup_changed": false, "review_remaining": false}, "expected": "investigate_missing"},
+  {"id": "worksheet-1101", "facts": {"scope_reviewed": true, "backup_missing": true, "backup_changed": false, "review_remaining": true}, "expected": "investigate_missing"},
+  {"id": "worksheet-1110", "facts": {"scope_reviewed": true, "backup_missing": true, "backup_changed": true, "review_remaining": false}, "expected": "investigate_missing"},
+  {"id": "worksheet-1111", "facts": {"scope_reviewed": true, "backup_missing": true, "backup_changed": true, "review_remaining": true}, "expected": "investigate_missing"}
+]

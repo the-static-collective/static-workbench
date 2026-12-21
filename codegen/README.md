@@ -66,3 +66,12 @@ Rust, and compares every output with both Python and its expected verdict.
 The dedicated job replays all four Python-route receipts alongside the fixed
 edge-case suite. Quicktype remains the structural model generator, not the
 source of these behavioral rules.
+
+The second rulebook, `rules/worksheet-next.json`, drives the worksheet’s
+single next action in the UI and printable packet. The embedded browser
+function is generated in place to preserve standalone use, and is checked
+for drift with the other outputs. Run the exhaustive decision-table check:
+
+```sh
+python codegen/scripts/check-portable-verdict.py --worksheet --tsc /path/to/tsc --output worksheet-next.receipt.json
+```
