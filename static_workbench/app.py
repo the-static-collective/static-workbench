@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -80,6 +81,7 @@ from .field_reseed_crossing import (
 from .lifestream_inbox import MomentInbox
 from .journal import Journal, SenseFieldRecord
 from .book_intake import MAX_BOOK, BookError, BookReaderUnavailable, read_book
+from .book_cartridge import StudyHold, StudyUnavailable, compare_local, compile_reviewed
 from .house import build_house_status
 from .groundkeeper import make_receipt as groundkeeper_first_ignition
 from .machine import sample_machine
@@ -377,8 +379,7 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
 
     book_slots = Semaphore(2)
 
-    @app.post("/api/human-terminal/learn-book")
-    async def learn_book(request: Request, kind: str):
+    def require_book_loopback(request: Request, content_type: str) -> None:
         host = request.headers.get("host", "")
         loopback = {"127.0.0.1", "localhost", "::1"}
         if (config.bind_host.lower() not in loopback or _host_name(host) not in loopback
@@ -386,8 +387,11 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
             raise HTTPException(status_code=403, detail="Book study is available only on the local Workbench.")
         if (request.headers.get("origin") != f"http://{host}"
                 or request.headers.get("x-workbench-study") != "book/v1"
-                or request.headers.get("content-type") != "application/octet-stream"):
+                or request.headers.get("content-type") != content_type):
             raise HTTPException(status_code=403, detail="Open Book Study in your local Workbench.")
+    @app.post("/api/human-terminal/learn-book")
+    async def learn_book(request: Request, kind: str):
+        require_book_loopback(request, "application/octet-stream")
         if kind not in ("epub", "pdf"):
             raise HTTPException(status_code=400, detail="Choose a PDF or EPUB.")
         length = request.headers.get("content-length", "")
@@ -406,6 +410,34 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
             except BookReaderUnavailable as exc:
                 raise HTTPException(status_code=503, detail=str(exc)) from None
             except BookError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from None
+        return JSONResponse(result, headers={"Cache-Control": "no-store"})
+
+    comparison_slots = Semaphore(1)
+
+    @app.post("/api/human-terminal/book-study/{operation}")
+    async def book_study(request: Request, operation: str):
+        require_book_loopback(request, "application/json")
+        handlers = {"compare": compare_local, "compile": compile_reviewed}
+        if operation not in handlers:
+            raise HTTPException(status_code=404, detail="Unknown book study operation.")
+        if comparison_slots.locked():
+            raise HTTPException(status_code=429, detail="Another book study request is running.")
+        async with comparison_slots:
+            data = bytearray()
+            async for chunk in request.stream():
+                if len(data) + len(chunk) > 128_000:
+                    raise HTTPException(status_code=413, detail="Book study request is too large.")
+                data.extend(chunk)
+            try:
+                body = json.loads(data)
+            except (ValueError, RecursionError):
+                raise HTTPException(status_code=400, detail="Malformed book study request.") from None
+            try:
+                result = await run_in_threadpool(handlers[operation], body)
+            except StudyUnavailable as exc:
+                raise HTTPException(status_code=503, detail=str(exc)) from None
+            except StudyHold as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from None
         return JSONResponse(result, headers={"Cache-Control": "no-store"})
 

@@ -194,6 +194,17 @@ jobs:
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Human Terminal Book Study browser witness
         run: python scripts/smoke_book_study.py
+      - name: Check out native MOTIF Book Cartridge
+        uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/MOTIF
+          ref: 74882e15b99e7ac9bdaa6d8490fa5ea37655b69a
+          path: .compat/MOTIF-book
+          persist-credentials: false
+      - name: Human Terminal cartridge export and native MOTIF replay
+        env:
+          STATIC_WORKBENCH_MOTIF_CHECKOUT: ${{ github.workspace }}/.compat/MOTIF-book
+        run: python scripts/smoke_book_cartridge.py
       - name: Real desktop/mobile webZ crossing and voyage replay
         run: python scripts/smoke_webz_browser.py --out browser-artifacts
       - name: Real desktop/mobile webZ signed parcel and receiver witness

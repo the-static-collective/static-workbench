@@ -53,6 +53,7 @@
       query = $('#study-query'), results = $('#study-results'), edit = $('#study-note-form'),
       note = $('#study-note'), kind = $('#study-kind');
     let book = null, serial = 0, activeQuery = '', hits = [], notes = readNotes();
+    const cartridge = root.BookCartridge.mount($('#book-cartridge-desk'), () => ({book, question:activeQuery, hits}));
     function add(tag, text, parent=results) {
       const item = document.createElement(tag);
       item.textContent = text;
@@ -81,7 +82,7 @@
     }
     async function open(picked) {
       const sequence = ++serial;
-      book = null; activeQuery = ''; hits = [];
+      book = null; activeQuery = ''; hits = []; cartridge.reset();
       ask.hidden = true; edit.hidden = true; results.replaceChildren();
       query.value = ''; note.value = '';
       const match = /\.(epub|pdf)$/i.exec(picked?.name || '');
@@ -122,7 +123,7 @@
       if (!book || !queryKey(query.value)) return;
       activeQuery = query.value.trim();
       hits = search(book,activeQuery);
-      note.value = ''; draw(); edit.hidden = false;
+      note.value = ''; draw(); edit.hidden = false; cartridge.refresh();
     });
     edit.addEventListener('submit', e => {
       e.preventDefault();

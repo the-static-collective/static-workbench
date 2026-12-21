@@ -115,6 +115,35 @@
             <button class="action-button">Save study note</button>
             <button id="study-forget" type="button" class="quiet-button">Forget this book’s notes</button>
           </form>
+          <section id="book-cartridge-desk" hidden>
+            <h3>Compare and make a MOTIF cartridge</h3>
+            <p class="muted">The offline model can suggest a reading. Only claims you review are exported.</p>
+            <button id="study-compare" type="button" class="quiet-button">Compare these passages locally</button>
+            <div id="study-model-result" aria-live="polite"></div>
+            <form id="study-claim-form">
+              <label for="study-claim">Claim to record in your own words</label>
+              <input required maxlength="160" id="study-claim" placeholder="The gate was locked">
+              <label for="study-claim-kind">Claim type</label>
+              <select id="study-claim-kind">
+                <option value="relationship">Relationship</option>
+                <option value="language">Language</option>
+                <option value="skill">Skill to practice</option>
+                <option value="other">Other</option>
+              </select>
+              <label for="study-claim-sign">How does the passage relate to the claim?</label>
+              <select id="study-claim-sign">
+                <option value="YES">Supports it</option>
+                <option value="NO">Opposes it</option>
+              </select>
+              <label for="study-claim-ref">Reviewed passage</label>
+              <select id="study-claim-ref" required></select>
+              <blockquote id="study-claim-quote"></blockquote>
+              <button class="action-button">Add reviewed claim</button>
+            </form>
+            <ol id="study-claims"></ol>
+            <button id="study-export-cartridge" type="button" class="quiet-button" disabled>Download MOTIF cartridge</button>
+            <p id="study-cartridge-status" role="status"></p>
+          </section>
         </details>
       </article>
       <div id="humanterminal-result"></div>
@@ -137,6 +166,7 @@
   <script src="/assets/dogram-impact.js" defer></script>
   <script src="/assets/groundkeeper.js" defer></script>
   <script src="/assets/living-lexicon.js" defer></script>
+  <script src="/assets/book-cartridge.js" defer></script>
   <script src="/assets/book-study.js" defer></script>
   <script src="/assets/app.js" defer></script>
 </body>
