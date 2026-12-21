@@ -114,6 +114,10 @@ jobs:
         run: cargo info anyhow@1.0.100
       - name: Isolate entry-point shape and Transcrypt operator overloading
         run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python-diagnostics --require-attempts --diagnostics
+      - name: Measure print behavior on the untouched Pytra checkout
+        run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print --require-attempts --pytra-print
+      - name: Generate Pytra’s print caches and repeat the same tests
+        run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print-prepared --require-attempts --pytra-print-prepared
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -121,4 +125,6 @@ jobs:
           path: |
             outputs/codegen-python/python-routes.receipt.json
             outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json
+            outputs/pytra-print/pytra-print.receipt.json
+            outputs/pytra-print-prepared/pytra-print-prepared.receipt.json
           if-no-files-found: warn

@@ -61,6 +61,32 @@ class PythonRouteTests(unittest.TestCase):
             self.assertEqual(js[0]["sourceSha256"], js[1]["sourceSha256"])
             self.assertEqual([c["translatorFlags"] for c in js], [[], ["-o"]])
 
+    def test_print_diagnostics_only_run_pytra(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            result = subprocess.run(
+                [sys.executable, SCRIPT, base / "missing", base / "receipt", "--pytra-print"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            d = json.loads((base / "receipt/pytra-print.receipt.json").read_text())
+            self.assertEqual({c["route"] for c in d["cases"]}, {"python.pytra.rs", "python.pytra.cpp"})
+            self.assertEqual(d["pairs"], 10)
+            first = d["cases"][:5]
+            self.assertEqual([c["fixture"] for c in first],
+                             ["literal-module", "literal-guard", "guard-without-print", "stdout-write", "guarded-arithmetic"])
+            self.assertEqual([c["source"]["stdout"] for c in first], ["5\n", "5\n", "", "5\n", "5\n"])
+
+    def test_preparation_refuses_to_overwrite_a_disposable_checkouts_existing_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            donor = Path(directory)
+            cached = donor / "test/include/east1/py/built_in/builtins.py.east1"
+            cached.parent.mkdir(parents=True)
+            cached.write_text("existing")
+            result = trial.prepare_pytra_print(donor, donor)
+            self.assertIn("already exists", result["error"])
+            self.assertEqual(cached.read_text(), "existing")
+
     def test_missing_checkouts_still_count_all_pairs_and_fail_strict_mode(self):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)

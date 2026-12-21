@@ -195,6 +195,54 @@ def trials(catalog, route_id, diagnostics):
     ]
 
 
+PYTRA_PRINT_CACHE = (
+    Path("test/include/east1/py/built_in/builtins.py.east1"),
+    Path("src/runtime/east/built_in/io_ops.east"),
+)
+
+
+def prepare_pytra_print(donor, output):
+    # Generate only the two missing caches, using the pinned donor CLI and source.
+    # Never replace an existing cache or modify tracked donor source.
+    if any((donor / path).exists() for path in PYTRA_PRINT_CACHE):
+        return {"error": "Pytra cache already exists; use a fresh disposable checkout"}
+    cli = [sys.executable, donor / "src/pytra-cli.py"]
+    builtins, io_east = (donor / path for path in PYTRA_PRINT_CACHE)
+    steps = []
+    try:
+        builtins.parent.mkdir(parents=True, exist_ok=True)
+        io_east.parent.mkdir(parents=True, exist_ok=True)
+        east1, east2 = output / "io_ops.py.east1", output / "io_ops.east2"
+        for operation, src, dest in (
+            ("-parse", donor / "src/include/py/pytra/built_in/builtins.py", builtins),
+            ("-parse", donor / "src/pytra/built_in/io_ops.py", east1),
+            ("-resolve", east1, east2),
+            ("-compile", east2, io_east),
+        ):
+            result = command([*cli, operation, src, "-o", dest], donor)
+            steps.append(result)
+            if result["exitCode"] != 0 or not dest.is_file():
+                return {"error": "Pytra cache generation failed", "steps": steps}
+        return {"steps": steps, "generated": {str(p): digest((donor / p).read_bytes())
+                                               for p in PYTRA_PRINT_CACHE}}
+    except OSError as error:
+        return {"error": str(error), "steps": steps}
+
+
+def pytra_print_trials(catalog):
+    guard = 'if __name__ == "__main__":\n'
+    guarded = trials(catalog, "python.pytra.rs", True)[1]
+    return [
+        {"id": "literal-module", "source": "print(5)\n", "stdout": "5\n"},
+        {"id": "literal-guard", "source": guard + "    print(5)\n", "stdout": "5\n"},
+        {"id": "guard-without-print", "source": "def pick() -> int:\n    return 5\n" + guard
+         + "    value: int = pick()\n", "stdout": ""},
+        {"id": "stdout-write", "source": "import sys\n" + guard
+         + '    sys.stdout.write("5\\n")\n', "stdout": "5\n"},
+        {"id": "guarded-arithmetic", "source": guarded["source"], "stdout": guarded["stdout"]},
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("donors", type=Path, help="Parent of py2many, Pytra and Transcrypt Git checkouts")
@@ -202,20 +250,36 @@ def main():
     parser.add_argument("--require-all-pass", action="store_true", help="Exit 1 unless every pair passes")
     parser.add_argument("--require-attempts", action="store_true",
                         help="Exit 1 on missing prerequisites, invalid baselines or runner errors")
-    parser.add_argument("--diagnostics", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--diagnostics", action="store_true",
                         help="Run fixed entry-point and Transcrypt flag controls separately")
+    mode.add_argument("--pytra-print", action="store_true", help="Run fixed Pytra stdout controls only")
+    mode.add_argument("--pytra-print-prepared", action="store_true",
+                      help="Generate Pytra stdout support in a disposable donor checkout, then run controls")
     args = parser.parse_args()
+    print_mode = args.pytra_print or args.pytra_print_prepared
     catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    routes = [r for r in catalog["routes"] if r["id"].startswith("python.pytra.")] if print_mode else catalog["routes"]
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     sources = out / "source"
     sources.mkdir()
     baselines = {}
     cases = []
-    for route in catalog["routes"]:
+    preparation = None
+    for route in routes:
         donor = args.donors.resolve() / route["donor"].split("/")[1]
         blocked = prerequisite(route, donor)
-        for fixture in trials(catalog, route["id"], args.diagnostics):
+        if print_mode and not blocked:
+            if args.pytra_print_prepared:
+                if preparation is None:
+                    preparation = prepare_pytra_print(donor, out)
+                if "error" in preparation:
+                    blocked = ("harness_error", preparation["error"])
+            elif any((donor / p).exists() for p in PYTRA_PRINT_CACHE):
+                blocked = ("harness_error", "Bare Pytra trial requires a checkout without generated print caches")
+        fixtures = pytra_print_trials(catalog) if print_mode else trials(catalog, route["id"], args.diagnostics)
+        for fixture in fixtures:
             variant = fixture.get("variant")
             key = (fixture["id"], variant)
             if key not in baselines:
@@ -265,12 +329,19 @@ def main():
     receipt = {"schema": "static.codegen-python-route-receipt/v1",
                "claim": "FINITE_FIXTURE_COMPARISON_NOT_LANGUAGE_WIDE_EQUIVALENCE",
                "catalogSha256": digest(CATALOG.read_bytes()), "versions": versions,
-               "routes": catalog["routes"], "pairs": len(cases), "counts": counts,
+               "routes": routes, "pairs": len(cases), "counts": counts,
                "allPassed": all_passed, "attemptsComplete": attempts_complete, "cases": cases}
     if args.diagnostics:
         receipt["schema"] = "static.codegen-python-route-diagnostics-receipt/v1"
-    file = out / ("python-routes-diagnostics.receipt.json" if args.diagnostics
-                  else "python-routes.receipt.json")
+    if print_mode:
+        receipt["schema"] = "static.codegen-pytra-print-receipt/v1"
+        receipt["checkout"] = "prepared" if args.pytra_print_prepared else "bare"
+        receipt["preparation"] = preparation
+    filename = ("pytra-print-prepared.receipt.json" if args.pytra_print_prepared else
+                "pytra-print.receipt.json" if args.pytra_print else
+                "python-routes-diagnostics.receipt.json" if args.diagnostics else
+                "python-routes.receipt.json")
+    file = out / filename
     file.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"{file}: {len(cases)} pairs, {json.dumps(counts, sort_keys=True)}")
     return int((args.require_all_pass and not all_passed)

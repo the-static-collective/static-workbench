@@ -94,3 +94,37 @@ out of 14 attempts. The smallest verified change for py2many arithmetic
 is the guard, not a new function. For Pytra the next control should isolate
 numeric output/builtin resolution from arithmetic instead of trying more entry shapes.
 These results do not promote any route or justify changing a default flag.
+
+## Iteration 3: Pytra print on a fresh checkout
+
+Use a fresh, disposable checkout at the catalog pin. Run the bare probes first;
+the second command writes two ignored cache files to that checkout and refuses
+to overwrite an existing cache. Run the historical trials before preparing
+Pytra, or use a separate checkout for them.
+
+```sh
+python codegen/scripts/python-route-trial.py .compat outputs/pytra-print --require-attempts --pytra-print
+python codegen/scripts/python-route-trial.py .compat outputs/pytra-print-prepared --require-attempts --pytra-print-prepared
+```
+
+A fresh checkout lacks the generated builtin registry read from
+`test/include/east1/py/built_in/builtins.py.east1`. In the linked IR,
+guarded `print(5)` remained an ordinary call with no runtime binding;
+the emitters produced `print` in Rust and `::print` in C++. Generating
+the registry from its checked-in declaration maps the call to `py_print`,
+but the linker then needs `src/runtime/east/built_in/io_ops.east`. The
+prepared mode builds both files with the pinned Pytra CLI, using its own
+declarations and runtime source. It patches neither upstream nor generated
+target source; the receipt records the setup commands and generated digests.
+
+| Probe (same outcome in both targets) | Bare checkout | Prepared checkout |
+|---|---|---|
+| Module-scope `print(5)` | Empty stdout | Empty stdout |
+| Guarded `print(5)` | Unresolved `print` | Prints `5` |
+| Guarded function call and assignment, no print | Pass | Pass |
+| Guarded `sys.stdout.write` | Missing `sys` runtime IR | Missing `sys` runtime IR |
+| Guarded original arithmetic | Unresolved `print` | Prints `5` |
+
+Result: two passes on the bare checkout, six after preparation, with identical
+fixture sources. This is a verified setup fix for the guarded print path,
+not a claim about module-scope execution, all stdout APIs, or language-wide parity.
