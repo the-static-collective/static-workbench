@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Run only Workbench's committed Python fixtures against pinned source checkouts."""
+import argparse
+from collections import Counter
+from importlib.metadata import PackageNotFoundError, version
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+CATALOG = Path(__file__).resolve().parents[1] / "fixtures/python-routes.json"
+TIMEOUT = 90
+TOOLS = {
+    "python.py2many.rust": ("cargo", "rustc"),
+    "python.py2many.cpp": ("g++",),
+    "python.pytra.rs": ("rustc",),
+    "python.pytra.cpp": ("g++",),
+    "python.transcrypt.javascript": ("node",),
+}
+
+PY2MANY_PACKAGES = ("argparse-dataclass", "spy-ast", "tree-sitter", "tree-sitter-cpp", "tree-sitter-rust")
+
+def package_version(name):
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
+
+
+def command(argv, cwd, *, pythonpath=None):
+    env = os.environ.copy()
+    env.pop("PYTHONPATH", None)
+    env["PYTHONNOUSERSITE"] = "1"
+    if pythonpath is not None:
+        env["PYTHONPATH"] = str(pythonpath)
+    argv = list(map(str, argv))
+    try:
+        result = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=TIMEOUT)
+        return {"argv": argv, "exitCode": result.returncode,
+                "stdout": result.stdout.decode("utf-8", errors="replace"),
+                "stderr": result.stderr.decode("utf-8", errors="replace")}
+    except subprocess.TimeoutExpired as error:
+        return {"argv": argv, "exitCode": None, "error": "timeout",
+                "stdout": (error.stdout or b"").decode("utf-8", errors="replace"),
+                "stderr": (error.stderr or b"").decode("utf-8", errors="replace")}
+    except OSError as error:
+        return {"argv": argv, "exitCode": None, "error": "spawn_failed",
+                "stdout": "", "stderr": str(error)}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def prerequisite(route, donor):
+    if not donor.is_dir() or not (donor / ".git").exists():
+        return "skipped", f"Expected source checkout: {donor.name}"
+    head = command(["git", "rev-parse", "HEAD"], donor)
+    if head["exitCode"] != 0:
+        return "tool_missing" if head.get("error") == "spawn_failed" else "skipped", "Cannot verify Git pin"
+    if head["stdout"].strip() != route["commit"]:
+        return "skipped", "Donor HEAD does not match catalog pin"
+    clean = command(["git", "diff", "--quiet", "HEAD", "--"], donor)
+    if clean["exitCode"] != 0:
+        return "skipped", "Donor tracked content differs from pin or cannot be verified"
+    missing = [tool for tool in TOOLS[route["id"]] if not shutil.which(tool)]
+    if route["id"].startswith("python.py2many."):
+        missing += [name for name in PY2MANY_PACKAGES if package_version(name) is None]
+    if missing:
+        return "tool_missing", ", ".join(missing)
+    return None
+
+
+def comparison(source, target, expected):
+    if target["exitCode"] != 0:
+        return "runtime_failed"
+    if (source["exitCode"], source["stdout"]) != (target["exitCode"], target["stdout"]):
+        return "mismatch"
+    return "pass" if target["stdout"] == expected else "mismatch"
+
+
+def py2many_rust_manifest(entry):
+    # py2many embeds Cargo metadata in a doc comment block; its shell runner assumes
+    # rustfmt already ran. Read the indented metadata without formatting invalid Rust.
+    code = entry.read_text(encoding="utf-8")
+    block = re.search(r"(?m)^ *//! ```cargo\n([\s\S]*?)^ *//! ```[ \t]*$", code)
+    if not block:
+        raise ValueError("py2many did not supply its embedded Cargo manifest")
+    manifest = "\n".join(re.sub(r"^ *//! ?", "", line) for line in block[1].splitlines())
+    if "[package]" not in manifest:
+        raise ValueError("py2many embedded Cargo manifest lacks [package]")
+    manifest = manifest.replace("[package]", '[package]\nname = "python_route_fixture"', 1)
+    manifest += f'\n[workspace]\n[[bin]]\nname = "python_route_fixture"\npath = "{entry.name}"\n'
+    file = entry.with_name("Cargo.toml")
+    file.write_text(manifest, encoding="utf-8")
+    return file
+
+
+def exercise(route, donor, case, source_file, work):
+    route_id = route["id"]
+    family = route_id.split(".")[1]
+    language = route_id.rsplit(".", 1)[-1]
+    emitted = work / "emitted"
+    emitted.mkdir(parents=True)
+    if family == "py2many":
+        # Formatting is optional; never change or fix the emitted source ourselves.
+        translate = command([sys.executable, donor / "py2many.py", f"--{language}",
+                             "--ignore-formatter-errors", "--outdir", emitted, source_file], work)
+    elif family == "pytra":
+        # This pinned CLI resolves its profiles relative to the checkout.
+        translate = command([sys.executable, donor / "src/pytra-cli.py", "-build", source_file,
+                             "--target", language, "-o", emitted], donor)
+    else:
+        # Node console parent and unminified ESM, with default Python semantic flags.
+        translate = command([sys.executable, "-m", "transcrypt", "-b", "-n", "-p", ".none",
+                             "-od", emitted, source_file], work, pythonpath=donor)
+    case["translation"] = translate
+    case["generated"] = {str(p.relative_to(emitted)): digest(p.read_bytes())
+                         for p in sorted(emitted.rglob("*")) if p.is_file()}
+    suffix = {"rs": ".rs", "rust": ".rs", "cpp": ".cpp", "javascript": ".js"}[language]
+    entry = emitted / (source_file.stem + suffix)
+    if translate["exitCode"] != 0 or not entry.is_file():
+        diagnostic = (translate["stderr"] + translate["stdout"]).lower()
+        rc = ("unsupported" if any(s in diagnostic for s in (
+            "astnotimplementederror", "not implemented", "unsupported node", "unsupported expression",
+        )) else "translation_failed")
+        return rc, ("Translator returned failure" if translate["exitCode"] != 0
+                    else "Translator did not emit the expected entry")
+    executable = work / "program"
+    if family == "py2many" and language == "rust":
+        try:
+            manifest = py2many_rust_manifest(entry)
+        except ValueError as error:
+            return "compile_failed", str(error)
+        build = command(["cargo", "build", "--offline", "--manifest-path", manifest,
+                         "--target-dir", work / "target"], emitted)
+        executable = work / "target/debug/python_route_fixture"
+    elif family == "pytra" and language == "rs":
+        build = command(["rustc", "--edition=2021", entry, "-o", executable], work)
+    elif language == "cpp":
+        if family == "pytra":
+            includes = ["-I", emitted, "-I", donor / "src", "-I", donor / "src/runtime/cpp"]
+            sources = sorted(emitted.rglob("*.cpp"))
+            standard = "c++20"
+        else:
+            includes, sources, standard = ["-I", donor], [entry], "c++17"
+        build = command(["g++", f"-std={standard}", *includes, *sources, "-o", executable], work)
+    else:
+        (emitted / "package.json").write_text('{"type":"module"}\n', encoding="utf-8")
+        build = None
+    if build is not None:
+        case["compile"] = build
+        if build["exitCode"] != 0 or not executable.is_file():
+            return "compile_failed", ("Compiler returned failure" if build["exitCode"] != 0
+                                      else "Compiler did not produce the expected program")
+    case["target"] = command(["node", entry] if build is None else [executable], work)
+    return comparison(case["source"], case["target"], case["expectedStdout"]), None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("donors", type=Path, help="Parent of py2many, Pytra and Transcrypt Git checkouts")
+    parser.add_argument("output", type=Path, help="New directory for generated evidence")
+    parser.add_argument("--require-all-pass", action="store_true", help="Exit 1 unless every pair passes")
+    parser.add_argument("--require-attempts", action="store_true",
+                        help="Exit 1 on missing prerequisites, invalid baselines or runner errors")
+    args = parser.parse_args()
+    catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+    out = args.output.resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    sources = out / "source"
+    sources.mkdir()
+    baselines = {}
+    for fixture in catalog["fixtures"]:
+        source_file = sources / (fixture["id"].replace("-", "_") + ".py")
+        data = fixture["source"].encode("utf-8")
+        source_file.write_bytes(data)
+        baselines[fixture["id"]] = (source_file, digest(data),
+                                     command([sys.executable, "-I", source_file], sources))
+
+    cases = []
+    for route in catalog["routes"]:
+        donor = args.donors.resolve() / route["donor"].split("/")[1]
+        blocked = prerequisite(route, donor)
+        for fixture in catalog["fixtures"]:
+            source_file, sha, source = baselines[fixture["id"]]
+            expected = fixture["stdout"]
+            case = {"route": route["id"], "fixture": fixture["id"], "sourceSha256": sha,
+                    "source": source, "expectedStdout": expected}
+            if source["exitCode"] != 0 or source["stdout"] != expected:
+                disposition, reason = "baseline_failed", "Original Python did not match the fixture expectation"
+            elif blocked:
+                disposition, reason = blocked
+            else:
+                try:
+                    disposition, reason = exercise(route, donor, case, source_file,
+                                                   out / route["id"] / fixture["id"])
+                except OSError as error:
+                    disposition, reason = "harness_error", str(error)
+            case["disposition"] = disposition
+            if reason:
+                case["reason"] = reason
+            cases.append(case)
+
+    counts = dict(Counter(case["disposition"] for case in cases))
+    all_passed = bool(cases) and counts.get("pass") == len(cases)
+    versions = {"python": sys.version.split()[0]}
+    for tool in ("rustc", "cargo", "rustfmt", "g++", "node"):
+        if shutil.which(tool):
+            version = command([tool, "--version"], out)
+            lines = version["stdout"].splitlines()
+            versions[tool] = lines[0] if version["exitCode"] == 0 and lines else None
+    versions["pythonPackages"] = {name: package_version(name) for name in (*PY2MANY_PACKAGES, "mypy")}
+    incomplete = {"baseline_failed", "skipped", "tool_missing", "harness_error"}
+    process_error = any(case.get(stage, {}).get("error") for case in cases
+                        for stage in ("translation", "compile", "target"))
+    attempts_complete = bool(cases) and not (incomplete.intersection(counts) or process_error)
+    receipt = {"schema": "static.codegen-python-route-receipt/v1",
+               "claim": "FINITE_FIXTURE_COMPARISON_NOT_LANGUAGE_WIDE_EQUIVALENCE",
+               "catalogSha256": digest(CATALOG.read_bytes()), "versions": versions,
+               "routes": catalog["routes"], "pairs": len(cases), "counts": counts,
+               "allPassed": all_passed, "attemptsComplete": attempts_complete, "cases": cases}
+    file = out / "python-routes.receipt.json"
+    file.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"{file}: {len(cases)} pairs, {json.dumps(counts, sort_keys=True)}")
+    return int((args.require_all_pass and not all_passed)
+               or (args.require_attempts and not attempts_complete))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

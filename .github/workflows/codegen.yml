@@ -67,3 +67,52 @@ jobs:
             outputs/codegen
             !outputs/codegen/models/target/**
           if-no-files-found: warn
+
+  python-route-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt
+      - uses: actions/checkout@v4
+        with:
+          repository: py2many/py2many
+          ref: 937d999ad29161b4e0a0f6d88ace16cfd42b05e2
+          path: .compat/py2many
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: yaneurao/Pytra
+          ref: 9f341e04fefd8eacac1081c59e80f4042ee80a6f
+          path: .compat/Pytra
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: TranscryptOrg/Transcrypt
+          ref: 32b216bcd3cb08c81645528c1a108a78be0b2325
+          path: .compat/Transcrypt
+          persist-credentials: false
+      - name: Install translator runtime dependencies (not translators)
+        run: |
+          python -m pip install --disable-pip-version-check -r codegen/python-route-requirements.txt
+      - name: Test missing-checkout and receipt behavior
+        run: python -m unittest discover -s codegen/tests -p 'test_*.py'
+      - name: Run every Python route against the unchanged fixture set
+        run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python --require-attempts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-terminal-python-route-receipts
+          path: outputs/codegen-python/python-routes.receipt.json
+          if-no-files-found: warn

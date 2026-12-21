@@ -1,6 +1,6 @@
 # Python translation route pass
 
-Five shared Python programs are the proposed finite comparison set. They cover integer arithmetic, a branch, a bounded loop, string concatenation, and truthiness with a negative index. Each route should run the original Python source, emit its target, compile or interpret the target using the donor's required runtime, then compare exit status and stdout. A missing tool, unsupported construct, compile error, runtime error, mismatch, or pass gets its own receipt disposition; upstream skipped cases count as not passed.
+Five shared Python programs are the finite comparison set. They cover integer arithmetic, a branch, a bounded loop, string concatenation, and truthiness with a negative index. The runner executes the original Python source, uses the pinned donor to emit its target, compiles or interprets the target, then compares exit status and stdout with both Python and the fixture expectation. Unavailable tools, skipped checkouts, unsupported constructs, translation or compile failures, runtime failures, behavior mismatches, and passes have distinct dispositions. No skip is a pass.
 
 ## Pinned candidates
 
@@ -14,7 +14,48 @@ Five shared Python programs are the proposed finite comparison set. They cover i
 
 Pins are source snapshots, not endorsements of every advertised backend. In particular, tests that skip targets after compiler failure do not count as differential passes. The truth/index case checks semantics that simple integer demos miss.
 
-The Python route catalog is in `fixtures/python-routes.json`. These remain candidate Human Terminal capabilities until each real translation and comparison emits a passing receipt. Compilation-to-native projects such as Cython, mypyc, or Codon form a separate task family from source-to-source translation.
+The Python route catalog is in `fixtures/python-routes.json`. These remain candidate Human Terminal capabilities; a finite receipt is evidence for specific cases, not a promotion or a general-purpose execution interface. Compilation-to-native projects such as Cython, mypyc, or Codon form a separate task family from source-to-source translation.
+
+## Run the comparison
+
+Use Python 3.12, Node, Cargo/rustc and g++. Check out the three source pins above as
+`.compat/py2many`, `.compat/Pytra`, and `.compat/Transcrypt`. Use writable checkouts:
+Pytra generates intermediate files under its own ignored work directory. The runner
+rejects wrong pins and tracked modifications, and has no arbitrary-source argument.
+
+```sh
+python -m pip install -r codegen/python-route-requirements.txt
+python codegen/scripts/python-route-trial.py .compat outputs/codegen-python --require-attempts
+```
+
+For every route × fixture, `python-routes.receipt.json` records baseline, translation,
+compilation (when applicable), target execution, and the final disposition. It also
+records the Git pins, source/output digests, and local tool versions. Use a fresh output
+directory for each run. For py2many Rust, the adapter reads the embedded Cargo metadata
+even when its indentation was not formatted, builds offline, and compiles the emitted
+Rust without rewriting it. Pytra uses its pinned runtime; Transcrypt runs in Node with
+its generated runtime and default semantic options.
+
+`--require-attempts` fails on infrastructure gaps or invalid baselines but does not
+hide expected compiler or behavior failures. Use `--require-all-pass` if a caller needs
+all 25 cases to pass. Both write the receipt before returning status. The dedicated CI
+job archives that receipt even if the run is incomplete.
+
+## First measured result
+
+| Route | Pass | Compile failure | Behavior mismatch |
+|---|---:|---:|---:|
+| py2many → Rust | 0 | 5 | 0 |
+| py2many → C++ | 0 | 5 | 0 |
+| Pytra → Rust | 0 | 0 | 5 |
+| Pytra → C++ | 0 | 0 | 5 |
+| Transcrypt → JavaScript | 4 | 0 | 1 |
+
+All 25 pairs were attempted with Python 3.12.16, Rust 1.100.1, GCC 14.2.0,
+and Node 24.24.0. In the native routes, module-level Python `print` led to invalid
+module-scope output in py2many, or empty stdout from the compiled Pytra programs.
+Transcrypt produced `None` instead of `3` for the combined truthiness/negative-index
+fixture. The fixture set was not adapted to get passing results.
 
 ## Broader language network
 

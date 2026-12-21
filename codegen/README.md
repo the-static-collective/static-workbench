@@ -31,3 +31,6 @@ The adapters require matching donor HEADs and unchanged source/lock inputs, refu
 `node --test codegen/tests/*.test.mjs` exercises adapter/schema boundaries without external tools. The dedicated `codegen.yml` workflow builds the actual upstream tools, verifies both slices and uploads `human-terminal-codegen-evidence` even on failure. See the PR for observed run results. The local Windows machine currently has Node/npm but no Bun/Cargo/Rust, so those runs require the pinned CI job or an explicitly prepared local toolchain.
 
 Next integration: after these fixed trials pass, expose their narrowly defined inputs/outputs through the existing Workbench host and task-goal UI. ALEX retains source research, LOADOUT selects task-relevant instruments, and Human Terminal presents results. No automatic admission, source rewriting, installation, merge or deployment is performed by these adapters.
+
+The [Python translation route pass](python-route-pass.md) runs 25 fixed source/target
+comparisons and emits a receipt for the passes and failures alike.
