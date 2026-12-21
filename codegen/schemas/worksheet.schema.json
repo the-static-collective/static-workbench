@@ -1,0 +1,297 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CollectionWorksheet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "goal",
+    "current",
+    "previous",
+    "assessment",
+    "checks",
+    "comparison",
+    "duplicates",
+    "independentlyVerified"
+  ],
+  "properties": {
+    "schema": {
+      "const": "static.collection-worksheet/v1"
+    },
+    "goal": {
+      "$ref": "#/definitions/Goal"
+    },
+    "current": {
+      "$ref": "#/definitions/Receipt"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Receipt"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "counts",
+        "duplicateGroups",
+        "manifestCriteriaMet"
+      ],
+      "properties": {
+        "basis": {
+          "const": "SUPPLIED_MANIFESTS_AND_SELF_RECORDED_REVIEW"
+        },
+        "counts": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "missingFromPrimary",
+                "onlyInPrimary",
+                "changed",
+                "unchanged"
+              ],
+              "properties": {
+                "missingFromPrimary": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "onlyInPrimary": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "changed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "unchanged": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duplicateGroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "manifestCriteriaMet": {
+          "type": "boolean"
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "reviewed",
+          "note"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "reviewed": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
+      }
+    },
+    "comparison": {
+      "anyOf": [
+        {
+          "type": "object",
+          "required": [
+            "missingFromPrimary",
+            "onlyInPrimary",
+            "changed",
+            "unchanged"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "missingFromPrimary": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "onlyInPrimary": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "changed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unchanged": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "duplicates": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "independentlyVerified": {
+      "const": false
+    }
+  },
+  "definitions": {
+    "ManifestRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "size",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "Goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "label",
+        "done",
+        "policy"
+      ],
+      "properties": {
+        "schema": {
+          "const": "static.collection-goal/v1"
+        },
+        "id": {
+          "enum": [
+            "verify-backup",
+            "review-changes",
+            "find-duplicates"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "done": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        }
+      }
+    },
+    "Receipt": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "schema",
+        "status",
+        "engine",
+        "request",
+        "completedAt",
+        "scope",
+        "exclude",
+        "manifest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "static.human-terminal-receipt/v1"
+        },
+        "status": {
+          "const": "complete"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "request": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "enum": [
+            "books",
+            "files"
+          ]
+        },
+        "exclude": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]{1,12}$"
+          }
+        },
+        "manifest": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "$ref": "#/definitions/ManifestRow"
+          }
+        },
+        "goal": {
+          "$ref": "#/definitions/Goal"
+        }
+      }
+    }
+  }
+}

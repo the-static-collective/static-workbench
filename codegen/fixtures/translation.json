@@ -1,0 +1,27 @@
+[
+  {
+    "id": "arithmetic",
+    "source": "function add(a: number, b: number): number { return a + b; }\nconsole.log(add(2, 3));\n",
+    "expected": "5\n"
+  },
+  {
+    "id": "boolean",
+    "source": "function positive(n: number): boolean { return n > 0; }\nconsole.log(positive(4));\n",
+    "expected": "true\n"
+  },
+  {
+    "id": "branch",
+    "source": "function clamp(n: number): number { if (n < 0) { return 0; } return n; }\nconsole.log(clamp(-3));\n",
+    "expected": "0\n"
+  },
+  {
+    "id": "string",
+    "source": "function greet(name: string): string { return \"Hello \" + name; }\nconsole.log(greet(\"carp\"));\n",
+    "expected": "Hello carp\n"
+  },
+  {
+    "id": "loop",
+    "source": "function total(xs: number[]): number { let n: number = 0; for (const x of xs) { n += x; } return n; }\nconsole.log(total([1, 2, 3]));\n",
+    "expected": "6\n"
+  }
+]

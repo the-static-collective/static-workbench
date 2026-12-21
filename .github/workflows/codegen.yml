@@ -1,0 +1,147 @@
+name: Human Terminal deterministic code instruments
+on:
+  pull_request:
+    paths: ["codegen/**", ".github/workflows/codegen.yml", "static_workbench/web/living-lexicon.js"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - uses: actions/checkout@v4
+        with:
+          repository: glideapps/quicktype
+          ref: c39af7d303b025280e2668a1b2d29913093593c9
+          path: .compat/quicktype
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: HoodieCollin/typescript-to-rust
+          ref: edc189201954ff29416ea760f701cc42ba70a221
+          path: .compat/typescript-to-rust
+          persist-credentials: false
+      - name: Fixed adapter tests
+        run: node --test codegen/tests/*.test.mjs
+      - name: Install exact quicktype dependency graph
+        working-directory: .compat/quicktype
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build original quicktype core
+        working-directory: .compat/quicktype
+        run: npm run build --workspace quicktype-core
+      - name: Generate TypeScript and Rust from reviewed schemas
+        run: |
+          mkdir -p outputs/codegen
+          node codegen/scripts/schema-generate.mjs .compat/quicktype outputs/codegen/models
+          .compat/quicktype/node_modules/.bin/tsc --strict --noEmit --skipLibCheck --ignoreConfig outputs/codegen/models/receipt.ts outputs/codegen/models/worksheet.ts
+      - name: Compile generated Rust models
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          out = Path("outputs/codegen/models")
+          (out/"Cargo.toml").write_text('[package]\nname="human_terminal_models"\nversion="0.1.0"\nedition="2021"\n[workspace]\n[dependencies]\nserde={version="1",features=["derive"]}\nserde_json="1"\n[lib]\npath="lib.rs"\n')
+          (out/"lib.rs").write_text('pub mod receipt;\npub mod worksheet;\n#[test] fn decode_fixtures(){let _: receipt::HumanTerminalReceipt = serde_json::from_str(include_str!("receipt.fixture.json")).unwrap(); let _: worksheet::CollectionWorksheet = serde_json::from_str(include_str!("worksheet.fixture.json")).unwrap();}\n')
+          PY
+          cargo test --manifest-path outputs/codegen/models/Cargo.toml
+      - name: Install original translation compiler dependencies
+        working-directory: .compat/typescript-to-rust
+        run: bun install --frozen-lockfile
+      - name: Run original compiler and Cargo differential harness
+        run: bun codegen/scripts/translation-trial.ts .compat/typescript-to-rust outputs/codegen/translation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-terminal-codegen-evidence
+          path: |
+            outputs/codegen
+            !outputs/codegen/models/target/**
+          if-no-files-found: warn
+
+  python-route-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+          components: rustfmt
+      - uses: actions/checkout@v4
+        with:
+          repository: py2many/py2many
+          ref: 937d999ad29161b4e0a0f6d88ace16cfd42b05e2
+          path: .compat/py2many
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: yaneurao/Pytra
+          ref: 9f341e04fefd8eacac1081c59e80f4042ee80a6f
+          path: .compat/Pytra
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: TranscryptOrg/Transcrypt
+          ref: 32b216bcd3cb08c81645528c1a108a78be0b2325
+          path: .compat/Transcrypt
+          persist-credentials: false
+      - name: Install translator runtime dependencies (not translators)
+        run: |
+          python -m pip install --disable-pip-version-check -r codegen/python-route-requirements.txt
+      - name: Test rulebook boundaries and check generated source drift
+        run: |
+          python -m unittest discover -s codegen/tests -p 'test_*.py'
+          python codegen/scripts/portable-rules.py
+      - name: Run every Python route against the unchanged fixture set
+        run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python --require-attempts
+      - name: Cache the exact Rust dependency emitted by guarded py2many fixtures
+        run: cargo info anyhow@1.0.100
+      - name: Isolate entry-point shape and Transcrypt operator overloading
+        run: python codegen/scripts/python-route-trial.py .compat outputs/codegen-python-diagnostics --require-attempts --diagnostics
+      - name: Measure print behavior on the untouched Pytra checkout
+        run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print --require-attempts --pytra-print
+      - name: Generate Pytra’s print caches and repeat the same tests
+        run: python codegen/scripts/python-route-trial.py .compat outputs/pytra-print-prepared --require-attempts --pytra-print-prepared
+      - name: Strict-typecheck and replay real receipts on all three verdict runtimes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rule-tools" --ignore-scripts --no-audit --no-fund typescript@5.9.3
+          python codegen/scripts/check-portable-verdict.py \
+            --tsc "$RUNNER_TEMP/rule-tools/node_modules/.bin/tsc" \
+            --receipt outputs/codegen-python/python-routes.receipt.json \
+            --receipt outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json \
+            --receipt outputs/pytra-print/pytra-print.receipt.json \
+            --receipt outputs/pytra-print-prepared/pytra-print-prepared.receipt.json \
+            --output outputs/portable-verdict.receipt.json
+          python codegen/scripts/check-portable-verdict.py --worksheet \
+            --tsc "$RUNNER_TEMP/rule-tools/node_modules/.bin/tsc" \
+            --output outputs/worksheet-next.receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: human-terminal-python-route-receipts
+          path: |
+            outputs/codegen-python/python-routes.receipt.json
+            outputs/codegen-python-diagnostics/python-routes-diagnostics.receipt.json
+            outputs/pytra-print/pytra-print.receipt.json
+            outputs/pytra-print-prepared/pytra-print-prepared.receipt.json
+            outputs/portable-verdict.receipt.json
+            outputs/worksheet-next.receipt.json
+          if-no-files-found: warn

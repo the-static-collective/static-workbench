@@ -49,6 +49,65 @@
       ],
       "source": "scripts/readme-run.cjs",
       "state": "candidate"
+    },
+    {
+      "id": "codegen.schema-models",
+      "summary": "Generate TypeScript/Rust structural models from reviewed fixed schemas using pinned quicktype",
+      "inputs": [
+        "pinned-quicktype-checkout-with-built-core",
+        "new-output-directory"
+      ],
+      "outputs": [
+        "generated-models",
+        "generation-receipt"
+      ],
+      "effects": [
+        "read-local-source",
+        "write-new-output-directory",
+        "execute-configured-local-tool"
+      ],
+      "source": "codegen/scripts/schema-generate.mjs",
+      "state": "implemented"
+    },
+    {
+      "id": "codegen.ts-rust-fixtures",
+      "summary": "Run five fixed pure TypeScript-to-Rust differential fixtures with the original compiler and Cargo harness",
+      "inputs": [
+        "pinned-typescript-to-rust-checkout-with-frozen-dependencies",
+        "prepared-bun-rust-toolchains",
+        "new-output-directory"
+      ],
+      "outputs": [
+        "generated-rust",
+        "translation-receipt"
+      ],
+      "effects": [
+        "write-new-output-directory",
+        "write-disposable-donor-oracle",
+        "execute-fixed-fixtures",
+        "cargo-dependency-acquisition-if-not-cached"
+      ],
+      "source": "codegen/scripts/translation-trial.ts",
+      "state": "candidate"
+    },
+    {
+      "id": "codegen.portable-receipt-verdict",
+      "summary": "Generate the reviewed receipt decision rules in Python, TypeScript, and Rust",
+      "inputs": [
+        "committed-receipt-rulebook",
+        "python-node-typescript-rust-toolchains-for-parity"
+      ],
+      "outputs": [
+        "generated-verdict-functions",
+        "cross-language-verdict-receipt"
+      ],
+      "effects": [
+        "read-local-source",
+        "write-known-generated-files-only-with-write-flag",
+        "execute-fixed-parity-fixtures"
+      ],
+      "source": "codegen/scripts/portable-rules.py",
+      "state": "implemented"
     }
   ],
   "neighbors": [

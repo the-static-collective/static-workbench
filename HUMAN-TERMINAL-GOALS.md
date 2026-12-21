@@ -28,3 +28,21 @@ The worksheet POST uses the existing loopback session/origin guard. The browser 
 Node tests cover goal-dependent routing, backup extras/missing/changed/size inconsistencies, tampered worksheet facts, notes/re-entry, stale review reset, CSV cells, the exact original renderer, changed donor rejection, and UI export/import with the native renderer. Existing receipt/reasoning tests remain in place. FastAPI integration tests exercise guarded work-packet preparation against the pinned donor in CI. See the PR for actual run results.
 
 The UI scenarios use a minimal DOM simulation; a real Human Terminal browser/folder-picker field run remains separate. No broad natural-language understanding, automatic task completion, background execution, deployment or merge is claimed.
+
+## Next step, not a score
+
+The worksheet now points to one action and lets you jump straight to the relevant
+check or notes. It asks about scope first. For backup verification, the next
+blocking missing or changed path still wins after all review boxes are checked;
+it is never converted into a pass by a checkbox. Once comparisons and reviews
+allow it, it suggests downloading the record, not certifying the backup.
+The printable packet includes the same next step. Reopening a worksheet
+recomputes it from accepted receipts and review records, not from saved advice.
+
+The action is chosen by `codegen/rules/worksheet-next.json`. The same rulebook
+generates Python, TypeScript, Rust, and a small inline browser function so
+offline use needs no extra file. The parity check exercises all 16 combinations
+of the four decision facts, including overlapping blockers, and retains the
+full decision table as a CI artifact. Paths, labels, and trust remain the
+Workbench adapter’s responsibility; the rule neither performs a filesystem
+operation nor claims independent verification.

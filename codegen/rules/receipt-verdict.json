@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "fields": {
+    "baseline_ok": "bool",
+    "translation_ok": "bool",
+    "compile_ok": "bool",
+    "run_ok": "bool",
+    "expected_stdout": "string",
+    "source_stdout": "string",
+    "target_stdout": "string"
+  },
+  "rules": [
+    {"all": [{"left": "baseline_ok", "op": "eq", "right": false}], "return": "baseline_failed"},
+    {"all": [{"left": "translation_ok", "op": "eq", "right": false}], "return": "translation_failed"},
+    {"all": [{"left": "compile_ok", "op": "eq", "right": false}], "return": "compile_failed"},
+    {"all": [{"left": "run_ok", "op": "eq", "right": false}], "return": "runtime_failed"},
+    {"all": [{"left": "source_stdout", "op": "eq", "right": {"field": "target_stdout"}},
+             {"left": "target_stdout", "op": "eq", "right": {"field": "expected_stdout"}}], "return": "pass"}
+  ],
+  "default": "mismatch"
+}

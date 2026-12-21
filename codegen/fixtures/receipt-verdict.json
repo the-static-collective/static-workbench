@@ -1,0 +1,197 @@
+[
+  {
+    "id": "native-pass",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "pass"
+  },
+  {
+    "id": "baseline-fails-before-other-stages",
+    "facts": {
+      "baseline_ok": false,
+      "translation_ok": false,
+      "compile_ok": false,
+      "run_ok": false,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "baseline_failed"
+  },
+  {
+    "id": "translation-fails-before-compile",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": false,
+      "compile_ok": false,
+      "run_ok": false,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "translation_failed"
+  },
+  {
+    "id": "compile-fails-before-run",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": false,
+      "run_ok": false,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "compile_failed"
+  },
+  {
+    "id": "nonzero-exit-with-correct-output",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": false,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "runtime_failed"
+  },
+  {
+    "id": "wrong-output",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "None\n"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "missing-output",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": ""
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "same-output-but-wrong-expectation",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "6\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "target-agrees-with-expectation-but-not-source",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "6\n",
+      "target_stdout": "5\n"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "no-trailing-newline",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "crlf-not-normalized",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "5\n",
+      "source_stdout": "5\n",
+      "target_stdout": "5\r\n"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "empty-output-can-pass",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "",
+      "source_stdout": "",
+      "target_stdout": ""
+    },
+    "expected": "pass"
+  },
+  {
+    "id": "unicode-is-preserved",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "café 🐟\n",
+      "source_stdout": "café 🐟\n",
+      "target_stdout": "café 🐟\n"
+    },
+    "expected": "pass"
+  },
+  {
+    "id": "unicode-not-normalized",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "é\n",
+      "source_stdout": "é\n",
+      "target_stdout": "é\n"
+    },
+    "expected": "mismatch"
+  },
+  {
+    "id": "embedded-nul-is-data",
+    "facts": {
+      "baseline_ok": true,
+      "translation_ok": true,
+      "compile_ok": true,
+      "run_ok": true,
+      "expected_stdout": "a\u0000b",
+      "source_stdout": "a\u0000b",
+      "target_stdout": "a\u0000b"
+    },
+    "expected": "pass"
+  }
+]

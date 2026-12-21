@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "fields": {
+    "scope_reviewed": "bool",
+    "backup_missing": "bool",
+    "backup_changed": "bool",
+    "review_remaining": "bool"
+  },
+  "rules": [
+    {"all": [{"left": "scope_reviewed", "op": "eq", "right": false}], "return": "confirm_scope"},
+    {"all": [{"left": "backup_missing", "op": "eq", "right": true}], "return": "investigate_missing"},
+    {"all": [{"left": "backup_changed", "op": "eq", "right": true}], "return": "investigate_changed"},
+    {"all": [{"left": "review_remaining", "op": "eq", "right": true}], "return": "review_next"}
+  ],
+  "default": "save_worksheet"
+}

@@ -1,0 +1,78 @@
+{
+  "schema": "static.codegen-python-routes/v1",
+  "claim": "Finite source translation and native compilation trials; route availability does not imply Python language equivalence.",
+  "fixtures": [
+    {
+      "id": "arithmetic",
+      "source": "def add(a: int, b: int) -> int:\n    return a + b\nprint(add(2, 3))\n",
+      "stdout": "5\n"
+    },
+    {
+      "id": "branch",
+      "source": "def clamp(n: int) -> int:\n    if n < 0:\n        return 0\n    return n\nprint(clamp(-3))\n",
+      "stdout": "0\n"
+    },
+    {
+      "id": "loop",
+      "source": "def total(xs: list[int]) -> int:\n    n = 0\n    for x in xs:\n        n += x\n    return n\nprint(total([1, 2, 3]))\n",
+      "stdout": "6\n"
+    },
+    {
+      "id": "string",
+      "source": "def greet(name: str) -> str:\n    return 'Hello ' + name\nprint(greet('carp'))\n",
+      "stdout": "Hello carp\n"
+    },
+    {
+      "id": "truth-index",
+      "source": "values = [1, 2, 3]\nprint(bool(values) and values[-1])\n",
+      "stdout": "3\n"
+    }
+  ],
+  "routes": [
+    {
+      "id": "python.py2many.rust",
+      "donor": "py2many/py2many",
+      "commit": "937d999ad29161b4e0a0f6d88ace16cfd42b05e2",
+      "license": "MIT",
+      "target": "Rust source",
+      "status": "candidate",
+      "evidence": "AST translation pipeline, Rust backend, expected-output corpus; upstream harness may skip compile failures."
+    },
+    {
+      "id": "python.py2many.cpp",
+      "donor": "py2many/py2many",
+      "commit": "937d999ad29161b4e0a0f6d88ace16cfd42b05e2",
+      "license": "MIT",
+      "target": "C++ source",
+      "status": "candidate",
+      "evidence": "AST translation pipeline, C++ backend, expected-output corpus; upstream harness may skip compile failures."
+    },
+    {
+      "id": "python.pytra.rs",
+      "donor": "yaneurao/Pytra",
+      "commit": "9f341e04fefd8eacac1081c59e80f4042ee80a6f",
+      "license": "Apache-2.0",
+      "target": "Rust source plus pinned runtime",
+      "status": "candidate",
+      "evidence": "parse/resolve/lower/emit pipeline and Rust runtime/backend; backend parity harness exists."
+    },
+    {
+      "id": "python.pytra.cpp",
+      "donor": "yaneurao/Pytra",
+      "commit": "9f341e04fefd8eacac1081c59e80f4042ee80a6f",
+      "license": "Apache-2.0",
+      "target": "C++ source plus pinned runtime",
+      "status": "candidate",
+      "evidence": "parse/resolve/lower/emit pipeline and C++ backend; backend parity harness exists."
+    },
+    {
+      "id": "python.transcrypt.javascript",
+      "donor": "TranscryptOrg/Transcrypt",
+      "commit": "32b216bcd3cb08c81645528c1a108a78be0b2325",
+      "license": "Apache-2.0",
+      "target": "JavaScript plus Transcrypt runtime",
+      "status": "candidate",
+      "evidence": "AST compiler and automated language-feature fixtures; Python semantic differences documented."
+    }
+  ]
+}
