@@ -93,13 +93,16 @@ async function openCard(i,occ){
     button(d.saved?(d.pick===s.occurrence?'Update saved card':'Save this origin instead'):'★ Save card',()=>change(true),actions,'green');
     if(d.saved)button('Remove',()=>change(false),actions);
     let copy=button('Copy text',async()=>{await navigator.clipboard.writeText(d.body);copy.textContent='Copied'},actions);
-    button('Cross-pollinate ↗',async()=>{
+    if(s.complete&&!d.flag)button('Cross-pollinate ↗',()=>weave('all'),actions,'gold');
+    button('Shared words',async()=>{
+      const request=++run;
       const result=await api('related',{i,occ:s.occurrence});
+      if(request!==run)return;
       side.replaceChildren();
       el('p',result.rows.length?'Other threads matching one or more words from this card. Search terms include '+result.terms.join(', ')+'.':'No shared terms found in other threads.','dim section',side);
       for(const r of result.rows)item(r,side);
       side.scrollIntoView({block:'nearest'});
-    },actions,'gold');
+    },actions);
   }
   controls();
   const trailBox=el('div',null,'',article);
@@ -134,6 +137,46 @@ async function openCard(i,occ){
     if($('order').value==='feedback')showTrail();
   }
   const side=el('div',null,'',article);
+  let run=0;
+  async function weave(scope){
+    const request=++run;
+    side.replaceChildren();
+    el('p','Looking across completed imports…','dim',side);
+    const data=await api('weave',{occ:s.occurrence,scope});
+    if(request!==run)return;
+    side.replaceChildren();
+    const filter=el('div',null,'action',side);
+    for(const [k,title] of [['all','All threads'],['projects','Other named projects'],['current','Current paths']])
+      button(title,()=>weave(k),filter,k===scope?'green':'');
+    const msg=data.links.length?'Possible connections, one per thread. The labels and reported outcomes need review.':'No matching pairs in this sample. Try All threads or Shared words.';
+    el('p',msg,'dim',side);
+    for(const link of data.links){
+      const group=el('section',null,'pair',side),t=link.target;
+      el('small',link.labels.join(' · '),'eyebrow',group);
+      el('h3',t.title,'',group);
+      el('div',[t.date||'Undated',t.role,t.branch,link.cross_project?data.seed.project+' → '+t.project:''].filter(Boolean).join(' · '),'dim',group);
+      el('p',t.preview,'excerpt',group);
+      for(const c of link.concepts)el('p',c.concept+'  ·  '+c.left.join(', ')+' → '+c.right.join(', '),'dim',group);
+      if(link.terms.length)el('p','Shared words · '+link.terms.join(', '),'dim',group);
+      el('p',link.question,'question',group);
+      const buttons=el('div',null,'action',group);
+      button('Open source',()=>openCard(t.id,t.occurrence),buttons,'green');
+      for(const r of link.replies)
+        button('Reply · '+r.signal+' · '+r.branch,()=>openCard(r.id,r.occurrence),buttons);
+      if(link.partial)el('p','Some replies omitted.','dim',group);
+      button('Copy MOTIF pair',async()=>{
+        const data=await api('pair',{occ:s.occurrence,other:t.occurrence});
+        const body=JSON.stringify(data,null,2);
+        try{
+          await navigator.clipboard.writeText(body);
+          notice('Pair copied with fingerprints and proposed questions. No archive prose included.');
+        }catch{
+          el('pre',body,'',group);
+        }
+      },buttons);
+    }
+    side.scrollIntoView({block:'start'});
+  }
   el('hr',null,'',article);
   el('small','Thread & origin','',article);
   if(d.count>1){

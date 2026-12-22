@@ -1,0 +1,12 @@
+[
+  {"id":"sample-upload","title":"Fileport / Interrupted uploads","current_node":"request","mapping":{
+    "request":{"message":{"author":{"role":"user"},"create_time":1673308800,"content":{"parts":["What if a broken upload could resume after a blackout?"]}}}
+  }},
+  {"id":"sample-workshop","title":"Static OS / Workshop recovery","current_node":"report","mapping":{
+    "suggestion":{"message":{"author":{"role":"assistant"},"create_time":1736467200,"content":{"parts":["Try a checkpoint after each completed step in a standalone build. Keep the previous step until the new one passes its checks."]}}},
+    "report":{"parent":"suggestion","message":{"author":{"role":"user"},"create_time":1736553600,"content":{"parts":["That worked!"]}}}
+  }},
+  {"id":"sample-terminal","title":"Human Terminal / Job queue","current_node":"question","mapping":{
+    "question":{"message":{"author":{"role":"user"},"create_time":1704844800,"content":{"parts":["Could we restart disconnected jobs from the last checkpoint?"]}}}
+  }}
+]

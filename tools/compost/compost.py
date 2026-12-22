@@ -1,4 +1,4 @@
-"""Static Compost 002 • offline archive, search, and selected portable cards."""
+"""Static Compost 003 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 import sources as src
 import digestion
+import pollination
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -367,6 +368,15 @@ def main():
     d.add_argument('--branch',choices=['current','alternate','unknown'],default='')
     for name in ('trail','motif'):
         sub.add_parser(name).add_argument('occurrence',type=int)
+    for name in ('weave','propose'):
+        w=sub.add_parser(name)
+        w.add_argument('occurrence',type=int)
+        w.add_argument('--limit',type=int,default=10)
+        w.add_argument('--scope',choices=('all','projects','current'),default='all')
+    pair=sub.add_parser('pair')
+    pair.add_argument('occurrence',type=int)
+    pair.add_argument('other',type=int)
+    pair.add_argument('--motif',action='store_true',help='Run a trusted installed MOTIF locally')
     args=parser.parse_args()
     root=args.store.expanduser().resolve()
     op=args.cmd
@@ -380,6 +390,13 @@ def main():
     try:
         if op=='import':
             result=ingest(db,args.path)
+        elif op=='weave':
+            result=pollination.weave(db,args.occurrence,args.limit,args.scope)
+        elif op=='propose':
+            result=pollination.propose(db,args.occurrence,args.limit,args.scope)
+        elif op=='pair':
+            fn=pollination.plan if args.motif else pollination.pairing
+            result=fn(db,args.occurrence,args.other)
         elif op=='dig':
             result=digestion.discover(db,args.mode,args.q,args.limit,args.offset,args.branch)
         elif op=='trail':
@@ -401,6 +418,7 @@ def main():
         else:
             if op=='demo':
                 ingest(db,Path(__file__).with_name('demo.json'))
+                ingest(db,Path(__file__).with_name('crossings.json'))
             from desk import serve
             serve(db,root)
             return

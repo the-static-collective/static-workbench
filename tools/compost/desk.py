@@ -53,6 +53,10 @@ def serve(db,root):
                     value=c.digestion.motif_case(db,**a)
                 elif op=='detail':
                     value=c.detail(db,**a,visit=True)
+                elif op=='weave':
+                    value=c.pollination.weave(db,**a)
+                elif op=='pair':
+                    value=c.pollination.pairing(db,**a)
                 elif op=='related':
                     value=c.pollen(db,**a)
                 elif op=='save':

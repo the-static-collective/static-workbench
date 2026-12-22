@@ -7,6 +7,8 @@ __pycache__/
 *.ndjson
 *.json
 !demo.json
+!crossings.json
 packs/
 Static-Compost-Private/
 demo-only/
+sample/

@@ -1,4 +1,16 @@
-# Static Compost 002
+# Static Compost 003
+
+## Cross-pollinate
+
+Keep the private store from 001 or 002. The new feature queries its existing search index. To get started on Windows, open **START-WINDOWS.cmd** inside **tools/compost** and choose **Try the separate demo**. All demo stories, dates and outcomes are invented.
+
+1. Search for **Fileport**. Open the broken upload question and choose **Cross-pollinate** and then **Other named projects**.
+2. Notice how “resume” and “blackout” lead to “checkpoint” and “standalone” in a later Static OS proposal. Open its feedback button to see the exact reply, or open the source to read and save the proposal. A second Human Terminal question points to a recurring idea.
+3. For the creative side, open the HUMKIN question about neglected music. Its pairing with the night librarian is an invitation to write something new.
+4. Use **Shared words** for the original word-based search. **Current paths** limits target cards to exported current paths. **All threads** includes alternate and undated targets. The seed stays fixed.
+5. **Copy MOTIF pair** places two fingerprints, a pair ID, a category, and proposed questions on the clipboard. It excludes the text, titles and notes. Clipboard sync may move fingerprints off this computer. The optional native planner is CLI only.
+
+Every suggestion is a lead. Project matching uses names in thread titles. A later technique might help an old problem, and a repeated idea might come from a shared source. The tool cannot establish independent authorship, prove a solution works or tell whether work was abandoned. See [integration details](INTEGRATION.md#003--cross-pollination) for limits and command-line use.
 
 ## Follow the fix
 
