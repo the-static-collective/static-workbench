@@ -51,7 +51,8 @@
     const $ = sel => host.querySelector(sel);
     const file = $('#study-file'), status = $('#study-status'), ask = $('#study-query-form'),
       query = $('#study-query'), results = $('#study-results'), edit = $('#study-note-form'),
-      note = $('#study-note'), kind = $('#study-kind');
+      note = $('#study-note'), kind = $('#study-kind'), sourceDesk = $('#study-source-patterns'),
+      sourceList = $('#study-source-list'), sourceDownload = $('#study-source-download');
     let book = null, serial = 0, activeQuery = '', hits = [], notes = readNotes();
     const cartridge = root.BookCartridge.mount($('#book-cartridge-desk'), () => ({book, question:activeQuery, hits}));
     function add(tag, text, parent=results) {
@@ -72,7 +73,7 @@
         add('p', n.text);
         if (n.refs.length) add('p', 'Reading context: ' + n.refs.join(', ') + '. These passages do not verify your note.');
       }
-      add('h3', 'Passages from the book');
+      add('h3', book.study_kind === 'source' ? 'Passages from the source' : 'Passages from the book');
       if (!hits.length) add('p', 'No matching text found. Try a name or phrase the author uses.');
       for (const hit of hits) {
         const item = add('figure', '');
@@ -84,10 +85,12 @@
       const sequence = ++serial;
       book = null; activeQuery = ''; hits = []; cartridge.reset();
       ask.hidden = true; edit.hidden = true; results.replaceChildren();
+      sourceDesk.hidden = true; sourceList.replaceChildren();
       query.value = ''; note.value = '';
-      const match = /\.(epub|pdf)$/i.exec(picked?.name || '');
-      if (!match) { status.textContent = 'Choose one EPUB or PDF.'; return; }
-      if (!picked.size || picked.size > 20 * 1024 * 1024) { status.textContent = 'Choose a book no larger than 20 MiB.'; return; }
+      const match = /\.(epub|pdf|py|zip)$/i.exec(picked?.name || '');
+      if (!match) { status.textContent = 'Choose one EPUB, PDF, Python file or source ZIP.'; return; }
+      const source = /^(py|zip)$/i.test(match[1]);
+      if (!picked.size || picked.size > (source ? 1 : 20) * 1024 * 1024) { status.textContent = source ? 'Choose source under 1 MiB.' : 'Choose a book no larger than 20 MiB.'; return; }
       status.textContent = 'Reading ' + picked.name + ' on this computer…';
       try {
         const response = await fetch('/api/human-terminal/learn-book?kind=' + match[1].toLowerCase(), {
@@ -104,10 +107,32 @@
           : '';
         status.textContent = picked.name + ': ' + count + ' of ' + data.sections.length + ' ' + (data.kind === 'pdf' ? 'pages' : 'sections') + ' with text.' + skipped;
         ask.hidden = !count;
+        if (data.study_kind === 'source') {
+          sourceDesk.hidden = false;
+          status.textContent = picked.name + ': ' + data.source_files.length + ' Python file(s) read without running.';
+          for (const entry of data.source_files) {
+            if (entry.scan !== 'STATIC_SYNTAX_ONLY') add('li', entry.file + ': syntax could not be parsed. Text only.', sourceList);
+          }
+          for (const group of data.pattern_cartridge.patterns) {
+            const refs = group.evidence.slice(0, 4).map(e => e.file + ':' + e.line).join(', ');
+            add('li', group.pattern + ' · ' + group.variants.join(' / ') + ' · ' +
+                group.distinct_file_contents + ' distinct file contents · ' + refs, sourceList);
+          }
+          if (!data.pattern_cartridge.patterns.length) add('li', 'No supported structural patterns found.', sourceList);
+          if (data.pattern_cartridge.truncated) add('li', 'Observation limit reached; some occurrences are not shown.', sourceList);
+        }
       } catch (error) {
         if (sequence === serial) status.textContent = error.message || 'Could not read this book.';
       }
     }
+    sourceDownload.addEventListener('click', () => {
+      if (book?.study_kind !== 'source') return;
+      const blob = new Blob([JSON.stringify(book.pattern_cartridge,null,2)+'\n'], {type:'application/json'});
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.href = url; link.download = 'source-pattern-cartridge.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    });
     file.addEventListener('change', () => { const picked=file.files[0]; if(picked) open(picked); file.value=''; });
     host.addEventListener('dragover', e => { if(Array.from(e.dataTransfer.types).includes('Files')) e.preventDefault(); });
     host.addEventListener('drop', e => {

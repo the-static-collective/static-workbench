@@ -81,6 +81,7 @@ from .field_reseed_crossing import (
 from .lifestream_inbox import MomentInbox
 from .journal import Journal, SenseFieldRecord
 from .book_intake import MAX_BOOK, BookError, BookReaderUnavailable, read_book
+from .source_study import MAX_SOURCE_UPLOAD
 from .book_cartridge import StudyHold, StudyUnavailable, compare_local, compile_reviewed
 from .house import build_house_status
 from .groundkeeper import make_receipt as groundkeeper_first_ignition
@@ -392,18 +393,19 @@ def create_app(config: WorkbenchConfig | None = None) -> FastAPI:
     @app.post("/api/human-terminal/learn-book")
     async def learn_book(request: Request, kind: str):
         require_book_loopback(request, "application/octet-stream")
-        if kind not in ("epub", "pdf"):
-            raise HTTPException(status_code=400, detail="Choose a PDF or EPUB.")
+        if kind not in ("epub", "pdf", "py", "zip"):
+            raise HTTPException(status_code=400, detail="Choose an EPUB, PDF, Python file or source ZIP.")
+        limit = MAX_SOURCE_UPLOAD if kind in ("py", "zip") else MAX_BOOK
         length = request.headers.get("content-length", "")
-        if length and (not length.isascii() or not length.isdecimal() or len(length) > 10 or int(length) > MAX_BOOK):
-            raise HTTPException(status_code=413, detail="Choose a book no larger than 20 MiB.")
+        if length and (not length.isascii() or not length.isdecimal() or len(length) > 10 or int(length) > limit):
+            raise HTTPException(status_code=413, detail="Choose smaller study material (1 MiB for source, 20 MiB for books).")
         if book_slots.locked():
             raise HTTPException(status_code=429, detail="Another book is being read. Try again shortly.")
         async with book_slots:
             data = bytearray()
             async for chunk in request.stream():
-                if len(data) + len(chunk) > MAX_BOOK:
-                    raise HTTPException(status_code=413, detail="Choose a book no larger than 20 MiB.")
+                if len(data) + len(chunk) > limit:
+                    raise HTTPException(status_code=413, detail="Choose smaller study material (1 MiB for source, 20 MiB for books).")
                 data.extend(chunk)
             try:
                 result = await run_in_threadpool(read_book, bytes(data), kind)

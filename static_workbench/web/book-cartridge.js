@@ -40,10 +40,11 @@
       host.hidden=true;drawClaims();
     }
     function refresh() {
-      const {hits}=state();
+      const {hits,book}=state();
       request++;status.textContent='';model.textContent='';form.hidden=!hits.length;
       host.hidden=!hits.length&&!claims.length;
-      compare.disabled=new Set(hits.map(h=>h.section)).size<2;
+      compare.hidden=book?.study_kind === 'source';
+      compare.disabled=compare.hidden || new Set(hits.map(h=>h.section)).size<2;
       ref.replaceChildren();
       hits.forEach((hit,index)=>{
         const opt=document.createElement('option');

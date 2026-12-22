@@ -94,9 +94,15 @@
       <article id="book-study" class="card terminal-compose" aria-label="Book Study">
         <details>
           <summary>Teach me from this book</summary>
-          <p class="muted">Drop one EPUB or text PDF here, or choose a file. Only the Workbench on this computer reads it.</p>
-          <input id="study-file" aria-label="Choose EPUB or PDF" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf">
+          <p class="muted">Drop an EPUB, text PDF, Python file or small Python source ZIP. Workbench reads it locally and never runs source.</p>
+          <input id="study-file" aria-label="Choose a book or source" type="file" accept=".epub,.pdf,.py,.zip,application/epub+zip,application/pdf,application/zip">
           <p id="study-status" role="status"></p>
+          <section id="study-source-patterns" hidden aria-label="Source patterns">
+            <h3>Source patterns</h3>
+            <p>These are syntax observations, not tested behavior. A matching shape does not mean the programs do the same thing.</p>
+            <ul id="study-source-list"></ul>
+            <button id="study-source-download" type="button" class="quiet-button">Download pattern cartridge</button>
+          </section>
           <form id="study-query-form" hidden>
             <label for="study-query">What do you want to find in this book?</label>
             <input id="study-query" type="search" maxlength="250" required>

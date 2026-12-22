@@ -194,6 +194,8 @@ jobs:
         run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - name: Human Terminal Book Study browser witness
         run: python scripts/smoke_book_study.py
+      - name: Source Study drop and pattern cartridge browser witness
+        run: python scripts/smoke_source_study.py
       - name: Check out native MOTIF Book Cartridge
         uses: actions/checkout@v4
         with:

@@ -199,6 +199,9 @@ def _pdf(raw):
 
 
 def read_book(raw, kind):
+    if kind in ("py", "zip"):
+        from .source_study import read_source
+        return read_source(raw, kind)
     if not 0 < len(raw) <= MAX_BOOK:
         raise BookError("Choose a book no larger than 20 MiB.")
     if kind not in ("pdf", "epub"):
