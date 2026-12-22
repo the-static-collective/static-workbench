@@ -1,0 +1,23 @@
+{
+  "schema": "static.teachme/v1",
+  "repository": "the-static-collective/static-workbench",
+  "purpose": "Held external procedural graph interpreter specimen",
+  "useme": "USEME.md",
+  "capabilities": [
+    {
+      "id": "sofacarp-fillet",
+      "summary": "Interpret closed acyclic boolean procedure graphs with deterministic receipts",
+      "inputs": [
+        "graph JSON",
+        "boolean observations JSON"
+      ],
+      "outputs": [
+        "held candidate or refusal receipt"
+      ],
+      "effects": [],
+      "source": "scripts/sofacarp-002.py",
+      "state": "candidate"
+    }
+  ],
+  "neighbors": []
+}
