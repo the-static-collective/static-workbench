@@ -1,0 +1,17 @@
+[
+ {"id":"tower","title":"HUMKIN • night shift","current_node":"y","mapping":{
+ "q":{"message":{"author":{"role":"user"},"create_time":1700000000,"content":{"parts":["What if the radio gave the most neglected song the first turn? The current shuffle repeats."]}}},
+ "x":{"parent":"q","message":{"author":{"role":"assistant"},"content":{"parts":["Try sorting by release year."]}}},
+ "a":{"parent":"q","message":{"author":{"role":"assistant"},"content":{"parts":["Choose the least played song. Use the ID to break ties.\n\n```python\ndef pick(plays):\n    return min(plays, key=lambda song: (plays[song], song))\n```"]}}},
+ "y":{"parent":"a","message":{"author":{"role":"user"},"content":{"parts":["That worked! The neglected song finally got a turn."]}}}
+ }},
+ {"id":"paper","title":"The night librarian","current_node":"p","mapping":{
+ "p":{"message":{"author":{"role":"user"},"create_time":1710000000,"content":{"parts":["Imagine a librarian who goes out at night to read neglected books to the parking meters.\n\n[Chorus]\nI put a quarter in the moon\nJust to stay a little longer."]}}}
+ }},
+ {"id":"j","title":"Margins • carp dictionary","current_node":"j","mapping":{
+ "j":{"message":{"author":{"role":"user"},"content":{"parts":["A carp walks into a library. ‘I’d like to renew my stream.’ lol"]}}}
+ }},
+ {"id":"r","title":"Workshop notes","current_node":"r","mapping":{
+ "r":{"message":{"author":{"role":"assistant"},"content":{"parts":["Research question: does a rotation rule help readers find neglected work? Compare a shuffle with a least-read queue. Example citation only https://example.org/demo"]}}}
+ }}
+]

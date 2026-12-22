@@ -1,0 +1,71 @@
+# Static Compost 001
+
+A private, offline workbench for recovering things worth using twice. Try the synthetic demo first or start with the original export. No package downloads, account, GPU, language model or API key required.
+
+## Start on Windows
+
+1. Extract **this tool** into an ordinary local folder. Leave your ChatGPT backup zipped. Use Python 3.11 or newer with Tcl/Tk and SQLite FTS5. The Windows launcher checks Python and Tk.
+2. Double-click **START-WINDOWS.cmd**. The separate demo includes a tiny radio experiment, an alternate answer, a story, a joke and a research question.
+3. Choose **Import or resume a backup**. Pick your untouched ChatGPT export ZIP. The dialog reports the uncompressed conversation size separately from the media. Make room on your home drive for the index. Several times that conversation size is a reasonable planning allowance, with no guaranteed ratio.
+4. Leave the console open. The importer fingerprints the ZIP, reads conversation data and opens a local browser desk. If the browser does not start, copy the private address from the console into a browser on **the same machine**. Close the console or press Ctrl+C there to stop the desk.
+5. Later choose **Open my private desk**. If interrupted during import, choose the original file again. Run only one importer or desk per store at a time.
+
+The default private folder is **Static-Compost-Private** in your home directory. It contains the SQLite index, packs you export, and a separate demo-only subfolder. Keep it outside any shared or synced folder. The index and packs are plaintext. Protect them like the original. The launcher has no public listener. Never share its temporary address. To relocate the store, use the command line below. Keep the original ZIP for verification and future passes.
+
+## First harvest
+
+- Choose **Feedback** and **You**. Look for “that worked” and “still broken.” Expand the earlier messages. Open the relevant answer and check the exact steps. Feedback is a lead, even when enthusiastic. Check current source and tests before you reuse old code.
+- Choose **Code** and search a project name, function or library. A fenced snippet is its own card. Saving that card leaves the rest of the message out. For a full procedure, save the relevant messages separately and use the notes to connect them.
+- Choose **Idea**, **Creative** or **Humor** and try **Cross-pollinate**. The demo connects neglected songs with neglected books. Matching uses relatively uncommon shared words from the card and ranks results from other threads with SQLite full-text search. It can miss synonyms. A shared word does not establish a shared origin.
+- Choose **Research** to revisit questions, links and citations. Verify claims at their original sources. **Alternate** exposes branches that did not lead to the exported current node. **Least seen first** prioritizes cards opened the fewest times, then least recently, with import order as a tie-breaker. Reapply a filter to refresh the order.
+- Save a card with an optional note about where to use it. Click **Update saved card** after editing a note. **Saved** shows the whole selection. **Export saved** creates a new private, dated folder in **packs** from *all* saved cards regardless of search filters. Remove any unwanted cards from Saved first. Export leaves the selection intact.
+
+A pack contains **reading.md**, **cards.jsonl**, inert **code.txt** files with numbered prefixes, and **manifest.json**. It excludes thread titles, nearby messages and local source paths. Selected text, curator notes and source identifiers may still disclose private information. A few secret patterns block pack creation. That check misses many kinds of private data. Review before sharing. Nothing is automatically executed, published, messaged, or sent to a model.
+
+## Command line
+
+Run in the extracted folder. On macOS or Linux use python3 in place of py. The desk and CLI work without Tk. All commands accept an optional **--store** before the command name. Keep using the same store.
+
+~~~sh
+py launch.py
+py compost.py demo
+py compost.py inspect "D:\Downloads\backup.zip"
+py compost.py --store "D:\Private\Compost" import "D:\Downloads\backup.zip"
+py compost.py --store "D:\Private\Compost" desk
+~~~
+
+Examples for the default store follow. Substitute IDs and occurrences from the search results.
+
+~~~sh
+py compost.py import "D:\Downloads\backup.zip"
+py compost.py stats
+py compost.py find "motif" --tag code --limit 10
+py compost.py find --role user --tag feedback
+py compost.py find --branch alternate --tag idea
+py compost.py show 3 --occurrence 3
+py compost.py related 3
+py compost.py save 3 --occurrence 3 --note "Check the tie breaker against the radio queue"
+py compost.py find --order saved
+py compost.py export
+py compost.py remove 3
+py -m unittest -v
+~~~
+
+**stats** prints counts only. It is the most useful first result to bring back for tuning. Search matches all query words within either the title or the individual card. It ignores punctuation, uses the first 16 words, and supports simple SQLite tokenization. Tags are English keyword guesses and can overlap. “Other” is searchable too.
+
+## What gets processed
+
+- ZIP64 and ordinary ZIP inputs with conversations.json or numbered variants in any folder, or plain UTF-8 conversation JSON. Reads a single object or an array of objects with a mapping. Empty or unexpected layouts fail visibly. Too large a record stops the import at 128 MiB per conversation. Memory depends on the largest parsed conversation and ZIP directory. The importer reads the entire ZIP for its fingerprint, decompresses only conversation members and does not extract files. Media, attachments, HTML, tool results and image interpretation are outside 001. Keep the original.
+- Visible user and assistant text from supported content types, including text carried in multimodal parts, plus closed backtick or tilde fences and structured code messages. Text pieces may be joined or deduplicated. Unfenced code in ordinary prose stays searchable inside the message. Extraction cannot prove authorship. A pasted quote can appear under either role.
+- Branches follow exported parent pointers. Missing or cyclic current paths become unknown. Context shows excerpts up to 2,400 characters each, up to three preceding visible messages and twelve direct visible replies. Separate replies can be alternatives. Intermediate non-text nodes can leave gaps. This is a discovery index. Black Star remains the stronger source for evidence work.
+- A closed, checkpointed Black Star chat-archive.sqlite3 can be imported read-only. It must have the expected schema. The database may lack visibility metadata available in the ZIP. Prefer direct ZIP import when available.
+- Reusable input for other projects is UTF-8 JSONL with one object per line. Use a string text field, optional id, title and numeric Unix time. A note becomes a standalone thread. Importing exported cards as notes flattens provenance. Use the pack reader for lossless consumption.
+- Every 100 records and at member boundaries, the index commits the cursor with the data. Restarts rehash the file and scan past committed records in the unfinished part. Complete inputs are skipped by file hash. New snapshots retain new occurrences, including repeated threads. Cards deduplicate by exact extracted body, kind and language. Changing whitespace can create a new card. The desk shows up to 50 origin choices plus the selected occurrence. A saved card has one selected origin. Incomplete data can appear in search with a warning. A pack requires a completed origin for each selected card.
+
+## Source history and testing
+
+The direct reader is independent. Its text extraction adapts The Static Collective's [Black Star stream helper](https://github.com/the-static-collective/black-star/blob/235f584f825eced13e70934a98554c3d2d9a13ad/src/blackstar/chatarchive/stream.py). The bridge targets [its schema](https://github.com/the-static-collective/black-star/blob/235f584f825eced13e70934a98554c3d2d9a13ad/src/blackstar/chatarchive/schema.py). Rotation takes its cue from [HUMKIN Compost](https://github.com/the-static-collective/HUMKIN/blob/4b632cc3cd7f612a844a3a662d55cc9b5f81d130/fmstudio/compost.js).
+
+Tested on Linux with Python 3.12 using synthetic data. A ZIP64 fixture with 6 GiB of sparse zero-filled dummy media and four conversation members survived a forced exit at 1,200. The rerun finished 16,000 threads, 48,000 occurrences and 16,008 distinct cards, with SQLite integrity OK. Peak resident memory was about 43 MiB on that rerun. This tests large offsets and restart behavior. It does not predict performance for multi-gigabyte conversation text. A separate demo ran through the pinned Black Star importer and then through the bridge. Local API calls and JS syntax were checked. Windows launcher and browser rendering still need on-device testing.
+
+See **INTEGRATION.md** for the portable reader and ideas for Static consumers.

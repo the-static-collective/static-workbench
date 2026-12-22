@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.db*
+*.sqlite*
+*.zip
+*.jsonl
+*.ndjson
+*.json
+!demo.json
+packs/
+Static-Compost-Private/
+demo-only/
