@@ -46,4 +46,28 @@ async function germinate(pack,query='',since=''){
   const {stdout}=await run(win?'py':'python3',args,{maxBuffer:4194304,windowsHide:true});
   return JSON.parse(stdout);
 }
-module.exports={ask,askTerminal,discovery,archaeology,germinate};
+async function seed(pack,card,store,{expected,needs=[],since='',motif=false}={}){
+  if([pack,store].some(s=>typeof s!=='string'||!s.trim())||typeof card!=='string'||
+     !/^[a-f0-9]{64}$/.test(card)||!Array.isArray(needs)||needs.length>8||
+     needs.some(n=>typeof n!=='string'||!n.trim()||n.length>60)||
+     typeof since!=='string'||typeof motif!=='boolean'||
+     (expected!==undefined&&(typeof expected!=='string'||!/^[a-f0-9]{64}$/.test(expected))))
+    throw Error('Choose a pack, card hash, output store and valid seed options.');
+  const win=process.platform==='win32';
+  const args=[...(win?['-3']:[]),path.join(__dirname,'compost.py'),'--store',path.resolve(store),
+              'seed',card,'--pack',path.resolve(pack),'--since='+since,...needs.map(n=>'--need='+n),
+              ...(motif?['--motif']:[]),...(expected?['--expected',expected]:['--preview'])];
+  const {stdout}=await run(win?'py':'python3',args,{maxBuffer:4194304,windowsHide:true});
+  return JSON.parse(stdout);
+}
+module.exports={ask,askTerminal,discovery,archaeology,germinate,seed};
+
+// Pass a trusted Living Lexicon module and two receipts. Only inventory metadata is needed.
+function compareSeed(lexicon,baseline,current){
+  const before=lexicon.readReceipt(baseline),after=lexicon.readReceipt(current);
+  if(before.engine!=='Static Compost Seed Factory 008'||before.scope!=='files'||
+      before.exclude.length||!before.manifest.some(row=>row.path==='experiment.json'))
+    throw Error('Choose the original Seed Factory receipt.');
+  return lexicon.reasoningCase(after,before);
+}
+module.exports.compareSeed=compareSeed;

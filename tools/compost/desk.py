@@ -1,6 +1,7 @@
 """Loopback-only desk. Archive text is returned as data and rendered with textContent."""
 import json
 import secrets
+import os
 import webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
@@ -51,6 +52,14 @@ def serve(db,root):
                     value=c.intake.lineage(db,**a)
                 elif op=='history':
                     value=c.intake.history(db,**a)
+                elif op in ('seed_preview','seed_create'):
+                    if set(a)-{'occ','needs','since','expected'}:
+                        raise ValueError('Unexpected seed options.')
+                    preview=op=='seed_preview'
+                    if not preview and not a.get('expected'):
+                        raise ValueError('Preview this experiment before creating it.')
+                    value=c.seed_factory.build(db,root,preview=preview,
+                        native=os.environ.get('COMPOST_MOTIF')=='1',**a)
                 elif op=='germinate':
                     value=c.germination.scan(db,**a)
                 elif op=='archaeology':

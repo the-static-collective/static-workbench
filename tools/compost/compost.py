@@ -1,4 +1,4 @@
-"""Static Compost 007 • offline archive, search, and selected portable cards."""
+"""Static Compost 008 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -17,6 +17,7 @@ import intake
 import catalog
 import archaeology
 import germination
+import seed_factory
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -435,6 +436,14 @@ def main():
     germ.add_argument('--need',dest='needs',action='append')
     germ.add_argument('--since',default='',help='Compare with the start of this UTC day (YYYY-MM-DD)')
     germ.add_argument('--limit',type=int,default=5)
+    factory=sub.add_parser('seed',help='Build a local experiment from one Germination idea')
+    factory.add_argument('idea',help='Occurrence number, or selected card hash with --pack')
+    factory.add_argument('--pack',type=Path)
+    factory.add_argument('--need',dest='needs',action='append')
+    factory.add_argument('--since',default='')
+    factory.add_argument('--motif',action='store_true',help='Run the trusted local Reasoning Spine')
+    factory.add_argument('--preview',action='store_true')
+    factory.add_argument('--expected',help='Require this exact preview fingerprint')
     sub.add_parser('feeds')
     sub.add_parser('history').add_argument('revision',type=int)
     sub.add_parser('lineage').add_argument('occurrence',type=int)
@@ -456,6 +465,13 @@ def main():
         config=json.loads(args.mapping.read_text(encoding='utf-8-sig')) if args.mapping else None
         if op=='shape':
             print(json.dumps(catalog.shape(args.path,config),ensure_ascii=False,indent=2))
+            return
+    if op=='seed':
+        options=dict(needs=args.needs,since=args.since,preview=args.preview,
+                     expected=args.expected,native=args.motif)
+        if args.pack is not None:
+            result=seed_factory.build_pack(args.pack,root,args.idea,**options)
+            print(json.dumps(result,ensure_ascii=False,indent=2))
             return
     if op=='germinate':
         options=dict(query=args.query,needs=args.needs,since=args.since,limit=args.limit)
@@ -481,6 +497,8 @@ def main():
             result=ingest(db,args.path)
         elif op=='track':
             result=intake.register(db,args.kind,args.path,config)
+        elif op=='seed':
+            result=seed_factory.build(db,root,int(args.idea),**options)
         elif op=='germinate':
             result=germination.scan(db,int(args.seed) if args.seed else None,**options)
         elif op=='archaeology':

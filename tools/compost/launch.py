@@ -11,7 +11,7 @@ import compost as c
 def launch():
     os.umask(0o077)
     w=tk.Tk()
-    w.title('Static Compost 007')
+    w.title('Static Compost 008')
     w.configure(bg='#173f34')
     w.resizable(False,False)
     choice=[]
@@ -84,7 +84,7 @@ def launch():
     def handler(*args):
         messagebox.showerror('Please check the file',str(args[1]))
     w.report_callback_exception=handler
-    tk.Label(w,text='STATIC COLLECTIVE    /    007',font=('Arial',10,'bold'),fg='#f1c678',bg='#173f34').pack(pady=(26,2))
+    tk.Label(w,text='STATIC COLLECTIVE    /    008',font=('Arial',10,'bold'),fg='#f1c678',bg='#173f34').pack(pady=(26,2))
     tk.Label(w,text='Compost',font=('Georgia',30),bg='#173f34',fg='white').pack(pady=(0,16))
     for op,title in [('import','Import or resume a backup'),('desk','Open my private desk'),('add','Add a source to track'),('refresh','Refresh tracked sources'),('watch','Watch sources every 5 minutes'),('demo','Try the separate demo')]:
         tk.Button(w,text=title,font=('Arial',12),command=lambda op=op:choose(op),width=31,pady=7,bg='#f1c678' if op=='import' else '#fffef9',fg='#173f34').pack(pady=4,padx=28)

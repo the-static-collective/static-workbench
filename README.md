@@ -481,7 +481,12 @@ python scripts/smoke_webz_custody_browser.py --out browser-artifacts
 
 See [WEBZ-003 design](docs/superpowers/specs/2026-10-06-webz-003-byte-custody.md). Owner protocol changes were merged from `the-static-collective/reLATTE` PR #63.
 
-## Static Compost 007
+## Static Compost 008
+
+[Seed Factory](tools/compost/SEED-FACTORY.md) turns a Germination result
+into a private experiment with source citations, a MOTIF case, test fixtures
+and a Human Terminal receipt. Try the five-part pocket jukebox example
+in the separate demo.
 
 [Germination](tools/compost/GERMINATION.md) revisits older ideas when later
 code or human reports suggest a new way forward. Explore the fictional

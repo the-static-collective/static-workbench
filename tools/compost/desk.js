@@ -475,7 +475,7 @@ async function grow(){
   box.scrollTop=0;
   el('p',result.examined+' ideas checked · '+result.skipped+' skipped · bounded search','dim',box);
   if(!result.items.length)el('p','No new leads in this sample. Try another project, an earlier date or a specific card.','section',box);
-  for(const item of result.items)renderIdea(item,box);
+  for(const item of result.items)renderIdea(item,box,{needs:needs.length?needs:null,since:$('germSince').value});
 }
 function sourceButton(label,src,parent){
   button(label,async()=>{
@@ -483,7 +483,7 @@ function sourceButton(label,src,parent){
     $('reader').scrollIntoView({block:'start'});
   },parent);
 }
-function renderIdea(item,box){
+function renderIdea(item,box,settings){
   const group=el('section',null,'pair',box);
   el('small',item.idea.date+' · '+item.idea.basis+' · '+item.idea.role,'eyebrow',group);
   el('h3',item.idea.title,'',group);
@@ -497,7 +497,9 @@ function renderIdea(item,box){
     $('germNeeds').focus();
     $('garden').scrollIntoView({block:'start'});
   },nav);
+  const seedBox=el('div',null,'seedBox',group);
   if(item.total){
+    button('Seed Factory',()=>previewSeed({occ:item.idea.occurrence,...settings},seedBox),nav,'green');
     el('b',item.before+' of '+item.total+' had leads by '+item.baseline+'  →  '+item.covered+' now','growth',group);
     if(item.latest_gain)el('p','Most recent gain · '+item.latest_gain,'dim',group);
     el('p',item.gained+' newly matched · '+item.distinct_cards+' distinct supporting cards · compatibility untested','dim',group);
@@ -552,4 +554,47 @@ function renderIdea(item,box){
     }catch(err){status.textContent=err.message}
     finally{saveResult.disabled=false}
   },form,'green');
+}
+
+async function previewSeed(options,box){
+  const panel=document.createElement('div');
+  box.replaceChildren();
+  box.append(panel);
+  el('p','Checking the current source selection…','dim',panel);
+  box.scrollIntoView({block:'nearest'});
+  let plan;
+  try{plan=await api('seed_preview',options)}
+  catch(error){panel.textContent=error.message;return}
+  panel.replaceChildren();
+  const line=el('div',null,'row',panel);
+  el('small','Seed Factory / 008','eyebrow',line);
+  button('Close',()=>box.replaceChildren(),line);
+  el('h3',plan.adapter==='jukebox'?'Pocket jukebox experiment':'New experiment','',panel);
+  const code=plan.sources.filter(x=>x.kind==='code');
+  el('p',plan.sources.length+' full cards · '+code.length+' code excerpts · '+plan.tests+
+     ' acceptance checks · '+fmt(plan.bytes)+' bytes','',panel);
+  el('p',plan.native?'MOTIF suggests checking '+(plan.probe||'the plan')+' first.':'MOTIF case included for local planning.','dim',panel);
+  el('p',plan.adapter==='jukebox'?'A reviewed sample adapter is included.':
+    'The adapter starts empty. Tests stay pending until you connect an implementation and supply any missing examples.','dim',panel);
+  const details=el('details',null,'',panel);
+  el('summary','Files, import hints and open questions','',details);
+  for(const row of plan.sources){
+    el('p',row.path+' · '+row.role+' · '+fmt(row.bytes)+' bytes','',details);
+    if(row.dependencies)el('p',row.dependencies.status+' · '+(row.dependencies.imports.join(', ')||'No imports detected'),'dim',details);
+  }
+  for(const question of plan.questions)el('p',question,'section',details);
+  el('p','This writes full source text and a Human Terminal receipt to a new private folder. Review the files before sharing. No recovered code runs during creation.','section',panel);
+  const actions=el('div',null,'action',panel);
+  const status=el('div',null,'',panel);
+  const create=button('Create local project',async()=>{
+    create.disabled=true;
+    try{
+      const created=await api('seed_create',{...options,expected:plan.id});
+      el('b','Project created','',status);
+      el('pre',created.directory,'',status);
+      el('p','Open the project folder and read README.md. Check its baseline from that folder with the command below.','dim',status);
+      el('pre','python -I -B lab.py verify','',status);
+      status.scrollIntoView({block:'nearest'});
+    }catch(error){status.textContent=error.message+' Preview the selection again.'}
+  },actions,'green');
 }

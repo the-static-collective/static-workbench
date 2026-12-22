@@ -1,4 +1,13 @@
-# Static Compost 007
+# Static Compost 008
+
+## Turn a lead into an experiment
+
+Open **START-WINDOWS.cmd** and choose **Try the separate demo** or run
+`python3 compost.py demo`. In **Germination**, find **Pocket jukebox**,
+choose **Seed Factory** and create the project. Follow the [Seed Factory
+guide](SEED-FACTORY.md) to verify its Human Terminal inventory and run
+six checks. The demo has a reviewed implementation. Your own projects
+start with the selected sources, an adapter to fill in and a MOTIF case.
 
 ## What could we build now?
 
@@ -40,7 +49,7 @@ also watch the folder while the console is open.
 The [intake guide](INTAKE.md) covers subsequent backups, Git branches,
 GitBook exports, documents, song catalogs, and returned discoveries. It
 includes a field preview for unfamiliar music exports. You can keep using
-a 001–006 store. The first open adds tables and indexes automatically.
+a 001–007 store. The first open adds tables and indexes automatically.
 Keep a copy of the closed private store before upgrading.
 
 ## Ask Compost

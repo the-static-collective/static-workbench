@@ -29,3 +29,4 @@
 .need h4{font:22px/1.2 Georgia,serif;color:var(--pine);margin:5px 0}.need h4:first-letter{text-transform:uppercase}
 .need .excerpt{max-height:9rem;overflow:auto}.need .action button{padding:6px 10px}
 #garden label.trialPick{display:flex;align-items:center;gap:8px;margin:6px 0}#garden .trialPick input{width:auto}
+.seedBox:not(:empty){background:#f3f0e4;border:1px solid #e2d7b3;border-radius:12px;padding:18px;margin:12px 0}.seedBox pre{background:var(--paper)}.seedBox .row{flex-wrap:wrap}.seedBox .dim{margin-top:7px}
