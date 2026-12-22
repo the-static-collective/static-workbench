@@ -1,8 +1,20 @@
-# Static Compost 003
+# Static Compost 004
+
+## Ask Compost
+
+Inside **tools/compost**, open **START-WINDOWS.cmd** and choose **Try the separate demo**. On Linux or macOS run `python3 compost.py demo`. Open **Ask Compost** and try “Have we solved Fileport before?” Then select **Verse + refrain** for a creative example. The demo content is invented.
+
+The desk starts with **Private archive**. Choose **Saved cards only** to try the smaller view another tool could use. Switch views explicitly if automatic routing guesses wrong. Results are short excerpts. Open **Read source** to check the exact message. A fix reported in another thread still needs a fresh test.
+
+Choose **Return a discovery** to record what happened when you tried a fix or made something new. **Recent discoveries** takes you back to each source. These notes are private, stored separately and never counted as independent evidence. They stay out of exported selections.
+
+Already have a private store? Choose **Open my private desk**. It adds two tables and an index on first use. No ZIP reimport is needed. Back up the private folder while the desk is closed if you want a restore point.
+
+For project integration, see [Circulation](CIRCULATION.md). It covers local Python, Node, the command line, pack boundaries, and the return format.
 
 ## Cross-pollinate
 
-Keep the private store from 001 or 002. The new feature queries its existing search index. To get started on Windows, open **START-WINDOWS.cmd** inside **tools/compost** and choose **Try the separate demo**. All demo stories, dates and outcomes are invented.
+The matching engine uses the existing search index. Try these examples in the demo.
 
 1. Search for **Fileport**. Open the broken upload question and choose **Cross-pollinate** and then **Other named projects**.
 2. Notice how “resume” and “blackout” lead to “checkpoint” and “standalone” in a later Static OS proposal. Open its feedback button to see the exact reply, or open the source to read and save the proposal. A second Human Terminal question points to a recurring idea.
@@ -90,4 +102,4 @@ The direct reader is independent. Its text extraction adapts The Static Collecti
 
 Tested on Linux with Python 3.12 using synthetic data. A ZIP64 fixture with 6 GiB of sparse zero-filled dummy media and four conversation members survived a forced exit at 1,200. The rerun finished 16,000 threads, 48,000 occurrences and 16,008 distinct cards, with SQLite integrity OK. Peak resident memory was about 43 MiB on that rerun. This tests large offsets and restart behavior. It does not predict performance for multi-gigabyte conversation text. A separate demo ran through the pinned Black Star importer and then through the bridge. Local API calls and JS syntax were checked. Windows launcher and browser rendering still need on-device testing.
 
-See **INTEGRATION.md** for the portable reader and ideas for Static consumers.
+See [Integration](INTEGRATION.md) for the portable reader and [Circulation](CIRCULATION.md) for question and return interfaces.

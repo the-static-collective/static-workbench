@@ -178,6 +178,12 @@ async function openCard(i,occ){
     side.scrollIntoView({block:'start'});
   }
   el('hr',null,'',article);
+  if(s.complete&&!d.flag){
+    const history=el('div',null,'',article);
+    api('returns',{occ:s.occurrence}).then(rows=>{
+      if(rows.length)renderReturns(rows,history);
+    });
+  }
   el('small','Thread & origin','',article);
   if(d.count>1){
     let sel=el('select',null,'section',article);
@@ -210,3 +216,88 @@ $('pack').onclick=async()=>{
 };
 $('notice').onclick=()=>notice('');
 metrics();refresh();
+
+const projects={terminal:'Human Terminal',motif:'MOTIF',humkin:'HUMKIN',workbench:'Workbench',library:'Static Library'};
+function renderReturns(rows,box){
+  el('small','Returned discoveries · unverified','eyebrow',box);
+  if(!rows.length)el('p','No discoveries have been returned yet.','dim',box);
+  for(const r of rows){
+    el('p',projects[r.consumer]+' · '+r.created+' UTC · '+r.refs.length+' sources','dim',box);
+    el('p',r.note,'excerpt',box);
+    const links=el('div',null,'action',box);
+    r.links.forEach((source,i)=>button('Source '+(i+1),async()=>{
+      await openCard(source.id,source.occurrence);
+      $('reader').scrollIntoView({block:'start'});
+    },links));
+  }
+}
+function showAnswer(result,box){
+  const count=result.items.length;
+  el('h2',projects[result.consumer],'',box);
+  el('p',count?'Possible matches from '+(result.scope==='archive'?'the private archive':'saved cards')+'. Check the original messages before reuse.':'No matches in this sample. Try a shorter phrase or another view.','dim',box);
+  for(const entry of result.items){
+    const group=el('section',null,'pair',box);
+    el('h3',entry.heading,'',group);
+    if(entry.concepts?.length)el('small',entry.concepts.join(' · '),'eyebrow',group);
+    const grid=el('div',null,'citations',group);
+    for(const source of entry.sources){
+      const part=el('div',null,'citation',grid);
+      el('small',[source.role,source.kind,source.branch,source.date].filter(Boolean).join(' · '),'eyebrow',part);
+      if(source.title)el('p',source.title,'dim',part);
+      el('p',source.excerpt+(source.clipped?'…':''),'excerpt',part);
+      button('Read source',async()=>{
+        await openCard(source.id,source.occurrence);
+        $('reader').scrollIntoView({block:'start'});
+      },part);
+    }
+    for(const k of ['brief','question','check'])if(entry[k])el('p',entry[k],'question',group);
+    if(entry.more_replies)el('p','Some replies are omitted.','dim',group);
+    const actions=el('div',null,'action',group);
+    if(entry.case)button('Copy MOTIF case',async()=>{
+      await navigator.clipboard.writeText(JSON.stringify(entry.case,null,2));
+      notice('Copied a comparison case without conversation text.');
+    },actions);
+    const form=el('div',null,'',group);form.hidden=true;
+    button('Return a discovery',()=>{form.hidden=!form.hidden},actions,'green');
+    const note=el('textarea',null,'',form);
+    note.rows=3;note.maxLength=2000;note.placeholder='What did you make, try or learn from these sources?';
+    el('p','Private note linked to these excerpts. Excluded from source search and exported packs.','dim',form);
+    const saveNote=button('Record locally',async()=>{
+      saveNote.disabled=true;
+      try{
+        const response=await api('record',{schema:'static.discovery/1',consumer:result.consumer,
+          refs:entry.sources.map(s=>s.ref),note:note.value});
+        note.value='';form.hidden=true;
+        el('p',response.created?'Recorded as a derived note.':'This discovery was already recorded.','dim',group);
+      }finally{saveNote.disabled=false}
+    },form,'green');
+  }
+  if(count&&result.markdown)button('Copy private reading draft',async()=>{
+    await navigator.clipboard.writeText(result.markdown);
+    notice('Reading excerpts copied to your clipboard.');
+  },box,'gold');
+}
+let asking=0;
+async function ask(){
+  const req=++asking,box=$('answers');
+  box.replaceChildren();el('p','Searching selected sources…','dim',box);
+  try{
+    const result=await api('ask',{consumer:$('consumer').value,question:$('question').value,scope:$('scope').value});
+    if(asking!==req)return;
+    box.replaceChildren();showAnswer(result,box);
+  }catch(e){
+    if(asking===req)box.textContent=e.message;
+  }
+}
+$('askOpen').onclick=()=>{$('askPanel').hidden=false;$('question').focus();$('askPanel').scrollIntoView({block:'start'})};
+$('askClose').onclick=()=>{$('askPanel').hidden=true};
+$('askGo').onclick=ask;
+$('question').onkeydown=e=>{if(e.key==='Enter')ask()};
+for(const [target,label,q] of [['terminal','Previous fixes','resume'],['motif','Compare ideas','checkpoint'],['humkin','Verse + refrain','neglected'],['workbench','Revisit an idea','resume'],['library','Reading draft','']]){
+  button(label,()=>{$('consumer').value=target;$('question').value=q;ask()},$('examples'));
+}
+button('Recent discoveries',async()=>{
+  const req=++asking,rows=await api('returns');
+  if(req===asking){$('answers').replaceChildren();renderReturns(rows,$('answers'))}
+},$('examples'));
+for(const name of ['consumer','scope'])$(name).onchange=()=>{asking++;$('answers').replaceChildren()};

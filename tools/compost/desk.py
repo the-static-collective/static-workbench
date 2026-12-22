@@ -53,6 +53,12 @@ def serve(db,root):
                     value=c.digestion.motif_case(db,**a)
                 elif op=='detail':
                     value=c.detail(db,**a,visit=True)
+                elif op=='ask':
+                    value=c.circulation.ask(db,**a)
+                elif op=='record':
+                    value=c.circulation.record(db,a)
+                elif op=='returns':
+                    value=c.circulation.returns(db,**a)
                 elif op=='weave':
                     value=c.pollination.weave(db,**a)
                 elif op=='pair':

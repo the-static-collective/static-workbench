@@ -1,4 +1,4 @@
-"""Static Compost 003 • offline archive, search, and selected portable cards."""
+"""Static Compost 004 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -12,6 +12,7 @@ from pathlib import Path
 import sources as src
 import digestion
 import pollination
+import circulation
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -55,7 +56,7 @@ def connect(root):
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA synchronous=NORMAL")
     db.execute("PRAGMA cache_size=-24000")
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMA + circulation.RETURNS)
     return db
 
 def fragments(text,ctype):
@@ -297,6 +298,18 @@ def portable(d):
                 labels=d['tags'],status='unverified',text=d['body'],note=d['note'],
                 source={k:h[k] for k in keys})
 
+def for_pack(db,d):
+    """Only include a parent locator when that exact parent is in the selection."""
+    data=portable(d)
+    h=d['source']
+    parent=db.execute("""SELECT 1 FROM hit h JOIN card c ON c.pick=h.rowid AND c.id=h.card
+        WHERE h.t=? AND h.node=? AND c.saved=1 AND c.flag=0""",(h['t'],h['parent'])).fetchone()
+    if parent:
+        data['source']['parent']=h['parent']
+    leaf=not db.execute('SELECT 1 FROM node WHERE t=? AND parent=? LIMIT 1',(h['t'],h['node'])).fetchone()
+    data['source']['leaf']=leaf
+    return data
+
 def export(db,root):
     selection=list(db.execute('SELECT id,pick FROM card WHERE saved=1 ORDER BY id'))
     if not selection:
@@ -308,7 +321,7 @@ def export(db,root):
                 raise ValueError(f"Finish importing the source of card {i} before packing.")
             if d['flag'] or SUSPECT.search(d['note']):
                 raise ValueError(f"Check card {i} for a possible secret. Remove it from Saved before packing.")
-            yield portable(d)
+            yield for_pack(db,d)
     # Build in a private temporary directory so a rejected card cannot leave a partial pack.
     import tempfile
     parent=root/'packs'
@@ -377,11 +390,25 @@ def main():
     pair.add_argument('occurrence',type=int)
     pair.add_argument('other',type=int)
     pair.add_argument('--motif',action='store_true',help='Run a trusted installed MOTIF locally')
+    ask=sub.add_parser('ask')
+    ask.add_argument('consumer',choices=('auto',*circulation.CONSUMERS))
+    ask.add_argument('question',nargs='?',default='')
+    ask.add_argument('--limit',type=int,default=4)
+    scope=ask.add_mutually_exclusive_group()
+    scope.add_argument('--archive',action='store_true')
+    scope.add_argument('--pack',type=Path)
+    sub.add_parser('record',help='Read a discovery from standard input and link it to its sources')
+    ret=sub.add_parser('returns')
+    ret.add_argument('--occurrence',type=int)
     args=parser.parse_args()
     root=args.store.expanduser().resolve()
     op=args.cmd
     if op=='demo':
         root=root/'demo-only'
+    if op=='ask' and args.pack is not None:
+        print(json.dumps(circulation.ask_pack(args.pack,args.consumer,args.question,args.limit),
+                         ensure_ascii=False,indent=2))
+        return
     if op=='inspect':
         typ,parts,others=src.inventory(args.path)
         print(json.dumps(dict(type=typ,parts=len(parts),input_bytes=sum(v for k,v in parts),other_entries=others)))
@@ -390,6 +417,16 @@ def main():
     try:
         if op=='import':
             result=ingest(db,args.path)
+        elif op=='ask':
+            result=circulation.ask(db,args.consumer,args.question,args.limit,
+                                   'archive' if args.archive else 'saved')
+        elif op=='record':
+            raw=sys.stdin.buffer.read(24001)
+            if len(raw)>24000:
+                raise ValueError('Discovery too large.')
+            result=circulation.record(db,json.loads(raw))
+        elif op=='returns':
+            result=circulation.returns(db,args.occurrence)
         elif op=='weave':
             result=pollination.weave(db,args.occurrence,args.limit,args.scope)
         elif op=='propose':

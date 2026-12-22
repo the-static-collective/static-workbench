@@ -481,13 +481,18 @@ python scripts/smoke_webz_custody_browser.py --out browser-artifacts
 
 See [WEBZ-003 design](docs/superpowers/specs/2026-10-06-webz-003-byte-custody.md). Owner protocol changes were merged from `the-static-collective/reLATTE` PR #63.
 
-## Static Compost 003
+## Static Compost 004
 
 [Compost](tools/compost/README.md) is a standalone local desk for recovering
 code, creative fragments and problem-solving trails from a private archive.
 Cross-pollination links ideas across threads, shows supporting words and
 reply paths, and can offer a local MOTIF case for comparison.
 Try the synthetic sample with `python3 tools/compost/compost.py demo`.
+Open **Ask Compost** for prior fixes, comparison cases, lyric pairings, older
+ideas with later technical leads, or a private reading draft. The
+[circulation interface](tools/compost/CIRCULATION.md) lets Python and Node
+consumers ask a selected pack and return a linked discovery. Each discovery
+stays separate from the original observations.
 It runs separately from the Workbench supervisor. Its optional MOTIF handoff
 contains an unreviewed report and proposed comparisons. No project executes a
 suggestion or receives access to the archive.

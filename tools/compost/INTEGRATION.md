@@ -1,5 +1,7 @@
 # One private index, many small selections
 
+For the current question interface and return protocol, see [Circulation 004](CIRCULATION.md).
+
 Give a consumer a reviewed pack, never the private database. Copy **harvest.py** beside the consumer. It only needs Python 3.11+ and a pack directory. These examples print filtered JSONL. Replace PACK with the actual exported folder.
 
 ~~~sh
