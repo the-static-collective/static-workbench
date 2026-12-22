@@ -1,0 +1,47 @@
+{
+  "schema": "sofacarp.pressure/1",
+  "parent": "6ce897589a7b0921e1d59ace06e85ea518b20e97",
+  "donors": [
+    {
+      "id": "f53c1e10-5aaf-4c16-a83f-7c7cfd2e268a",
+      "author": "ThumbGate",
+      "requirements": [
+        "boolean_route",
+        "bounded_retry",
+        "typed_risk",
+        "trace"
+      ],
+      "projection": "partial"
+    },
+    {
+      "id": "355f5f9a-dad9-498f-bb83-d0f7edaeb619",
+      "author": "worldpeace",
+      "requirements": [
+        "preregister",
+        "bounded_map",
+        "count",
+        "numeric_threshold",
+        "corpus_provenance",
+        "ledger"
+      ],
+      "projection": "partial"
+    },
+    {
+      "id": "62556747-ce62-4667-bcb1-f77aa76b28ee",
+      "author": "duoduo",
+      "requirements": [
+        "exact_identity",
+        "bounded_lookup",
+        "unique_match",
+        "freshness",
+        "trace"
+      ],
+      "projection": "partial"
+    }
+  ],
+  "supported": [
+    "boolean_route",
+    "trace"
+  ],
+  "authority": "NONE"
+}
