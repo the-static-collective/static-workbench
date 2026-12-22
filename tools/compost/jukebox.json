@@ -1,0 +1,20 @@
+[
+  {"id":"demo-pocket","title":"Pocket jukebox / Road trip","current_node":"idea","mapping":{
+    "idea":{"message":{"author":{"role":"user"},"create_time":1672531200,"content":{"parts":["Could we make a pocket jukebox for long drives? Search offline, resume a track after a stop, skip duplicates and give neglected tracks their turn."]}}}
+  }},
+  {"id":"demo-index","title":"Static Library / Search titles","current_node":"find","mapping":{
+    "find":{"message":{"author":{"role":"assistant"},"create_time":1654041600,"content":{"content_type":"code","text":"def search(titles, phrase):\n    return [t for t in titles if phrase.casefold() in t.casefold()]"}}}
+  }},
+  {"id":"demo-local","title":"Static OS / Offline files","current_node":"cache","mapping":{
+    "cache":{"message":{"author":{"role":"assistant"},"create_time":1685577600,"content":{"content_type":"code","text":"def offline_tracks(paths):\n    return [p for p in paths if p.is_file()]"}}}
+  }},
+  {"id":"demo-cue","title":"Haunted Toaster / Playback position","current_node":"cue","mapping":{
+    "cue":{"message":{"author":{"role":"assistant"},"create_time":1704067200,"content":{"content_type":"code","text":"def resume(track_id, positions):\n    return max(0, positions.get(track_id, 0))"}}}
+  }},
+  {"id":"demo-unique","title":"Living Ark / Unique identifiers","current_node":"unique","mapping":{
+    "unique":{"message":{"author":{"role":"assistant"},"create_time":1717200000,"content":{"content_type":"code","text":"def dedupe(ids):\n    return list(dict.fromkeys(ids))"}}}
+  }},
+  {"id":"demo-rotate","title":"Workbench / Fair selection","current_node":"cycle","mapping":{
+    "cycle":{"message":{"author":{"role":"assistant"},"create_time":1738368000,"content":{"content_type":"code","text":"def rotation(ids, plays):\n    return sorted(ids, key=lambda item: (plays.get(item, 0), item))"}}}
+  }}
+]

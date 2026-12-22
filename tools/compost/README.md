@@ -1,4 +1,16 @@
-# Static Compost 006
+# Static Compost 007
+
+## What could we build now?
+
+Open **START-WINDOWS.cmd** and choose **Try the separate demo**, or run
+`python3 compost.py demo`. Select **Germination**. The fictional pocket
+jukebox starts with one lead and gains four more over time. Inspect each
+source, edit the needs and record the result of a small test.
+
+In an existing archive, choose **Check this idea** on a dated card.
+The [Germination guide](GERMINATION.md) explains how dates, direct replies,
+gaps and conflicting reports affect the comparison. It includes examples
+for Python, Node and the command line.
 
 ## Follow an idea through time
 
@@ -28,7 +40,7 @@ also watch the folder while the console is open.
 The [intake guide](INTAKE.md) covers subsequent backups, Git branches,
 GitBook exports, documents, song catalogs, and returned discoveries. It
 includes a field preview for unfamiliar music exports. You can keep using
-a 001–005 store. The first open adds tables and indexes automatically.
+a 001–006 store. The first open adds tables and indexes automatically.
 Keep a copy of the closed private store before upgrading.
 
 ## Ask Compost

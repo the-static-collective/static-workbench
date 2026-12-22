@@ -14,3 +14,4 @@ demo-only/
 sample/
 !sample-songs.json
 !orchard.json
+!jukebox.json

@@ -1,4 +1,4 @@
-"""Static Compost 006 • offline archive, search, and selected portable cards."""
+"""Static Compost 007 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -16,6 +16,7 @@ import circulation
 import intake
 import catalog
 import archaeology
+import germination
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -427,6 +428,13 @@ def main():
     trace.add_argument('--mode',choices=('all','recorded'),default='all')
     trace.add_argument('--depth',type=int,default=4)
     trace.add_argument('--limit',type=int,default=14)
+    germ=sub.add_parser('germinate',help='Find older ideas with newer implementation leads')
+    germ.add_argument('seed',nargs='?',help='Occurrence number, or selected card hash with --pack')
+    germ.add_argument('--pack',type=Path)
+    germ.add_argument('--query',default='')
+    germ.add_argument('--need',dest='needs',action='append')
+    germ.add_argument('--since',default='',help='Compare with the start of this UTC day (YYYY-MM-DD)')
+    germ.add_argument('--limit',type=int,default=5)
     sub.add_parser('feeds')
     sub.add_parser('history').add_argument('revision',type=int)
     sub.add_parser('lineage').add_argument('occurrence',type=int)
@@ -449,6 +457,12 @@ def main():
         if op=='shape':
             print(json.dumps(catalog.shape(args.path,config),ensure_ascii=False,indent=2))
             return
+    if op=='germinate':
+        options=dict(query=args.query,needs=args.needs,since=args.since,limit=args.limit)
+        if args.pack is not None:
+            result=germination.scan_pack(args.pack,args.seed,**options)
+            print(json.dumps(result,ensure_ascii=False,indent=2))
+            return
     if op=='archaeology' and args.pack is not None:
         result=archaeology.trace_pack(args.pack,args.seed,args.limit,args.depth,args.mode)
         print(json.dumps(result,ensure_ascii=False,indent=2))
@@ -467,6 +481,8 @@ def main():
             result=ingest(db,args.path)
         elif op=='track':
             result=intake.register(db,args.kind,args.path,config)
+        elif op=='germinate':
+            result=germination.scan(db,int(args.seed) if args.seed else None,**options)
         elif op=='archaeology':
             result=archaeology.trace(db,int(args.seed),args.limit,args.depth,args.mode)
         elif op=='feeds':
@@ -538,6 +554,7 @@ def main():
                 ingest(db,Path(__file__).with_name('crossings.json'))
                 intake.register(db,'catalog',Path(__file__).with_name('sample-songs.json'))
                 ingest(db,Path(__file__).with_name('orchard.json'))
+                ingest(db,Path(__file__).with_name('jukebox.json'))
             from desk import serve
             serve(db,root)
             return

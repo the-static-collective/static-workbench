@@ -78,7 +78,11 @@ async function openCard(i,occ){
   el('h2',s.title,'',article);
   el('p','Card '+i+'   ·   '+fmt(d.count)+' occurrence'+(d.count===1?'':'s')+'   ·   Unverified excerpt','dim',article);
   const versions=el('div',null,'',article);
-  if(s.complete&&!d.flag)button('Archaeology',()=>explore(s.occurrence),el('div',null,'action',versions),'green');
+  if(s.complete&&!d.flag){
+    const navigation=el('div',null,'action',versions);
+    button('Archaeology',()=>explore(s.occurrence),navigation,'green');
+    if(s.stamp&&s.branch!=='alternate')button('Check this idea',()=>openGarden(s.occurrence),navigation);
+  }
   api('lineage',{occ:s.occurrence}).then(info=>{
     if(info.newest){
       const actions=el('div',null,'action',versions);
@@ -437,4 +441,115 @@ async function explore(occ,mode='all'){
     if(e.step!==1)button('Start here',()=>explore(e.occurrence,mode),actions);
   }
   rows.scrollTop=0;
+}
+
+let germRequest=0,germSeed=null;
+function openGarden(occ=null){
+  germSeed=occ;
+  $('garden').hidden=false;
+  $('germQuery').value=$('germNeeds').value=$('germSince').value='';
+  $('germQuery').disabled=occ!==null;
+  $('germQuery').placeholder=occ===null?'Project or words':'Selected card';
+  $('garden').scrollIntoView({block:'start'});
+  return grow();
+}
+$('germOpen').onclick=$('germAll').onclick=()=>openGarden();
+$('germClose').onclick=()=>{germRequest++;$('garden').hidden=true};
+$('germGo').onclick=grow;
+for(const id of ['germQuery','germNeeds','germSince'])$(id).onkeydown=e=>{if(e.key==='Enter')grow()};
+async function grow(){
+  const request=++germRequest,box=$('germResults');
+  box.replaceChildren();
+  el('p','Checking dated sources…','dim',box);
+  const needs=$('germNeeds').value.split(',').map(x=>x.trim()).filter(Boolean);
+  let result;
+  try{
+    result=await api('germinate',{occ:germSeed,query:$('germQuery').value,
+      needs:needs.length?needs:null,since:$('germSince').value});
+  }catch(err){
+    if(request===germRequest)box.textContent=err.message;
+    return;
+  }
+  if(request!==germRequest)return;
+  box.replaceChildren();
+  box.scrollTop=0;
+  el('p',result.examined+' ideas checked · '+result.skipped+' skipped · bounded search','dim',box);
+  if(!result.items.length)el('p','No new leads in this sample. Try another project, an earlier date or a specific card.','section',box);
+  for(const item of result.items)renderIdea(item,box);
+}
+function sourceButton(label,src,parent){
+  button(label,async()=>{
+    await openCard(src.id,src.occurrence);
+    $('reader').scrollIntoView({block:'start'});
+  },parent);
+}
+function renderIdea(item,box){
+  const group=el('section',null,'pair',box);
+  el('small',item.idea.date+' · '+item.idea.basis+' · '+item.idea.role,'eyebrow',group);
+  el('h3',item.idea.title,'',group);
+  el('p',item.idea.excerpt,'excerpt',group);
+  const nav=el('div',null,'action',group);
+  sourceButton('Original idea',item.idea,nav);
+  button('Edit needs',()=>{
+    germSeed=item.idea.occurrence;
+    $('germQuery').value='';$('germQuery').disabled=true;$('germQuery').placeholder='Selected card';
+    $('germNeeds').value=item.requirements.map(r=>r.need).join(', ');
+    $('germNeeds').focus();
+    $('garden').scrollIntoView({block:'start'});
+  },nav);
+  if(item.total){
+    el('b',item.before+' of '+item.total+' had leads by '+item.baseline+'  →  '+item.covered+' now','growth',group);
+    if(item.latest_gain)el('p','Most recent gain · '+item.latest_gain,'dim',group);
+    el('p',item.gained+' newly matched · '+item.distinct_cards+' distinct supporting cards · compatibility untested','dim',group);
+  }
+  if(item.more_needs)el('p','Showing the first eight needs. Edit the list to focus on others.','dim',group);
+  const grid=el('div',null,'gardenGrid',group);
+  const states={new:'New lead',earlier:'Earlier lead',review:'Check failure',undated:'Undated',missing:'No match'};
+  for(const row of item.requirements){
+    const tile=el('section',null,'need '+row.status,grid);
+    el('small',states[row.status],'eyebrow',tile);
+    el('h4',row.need,'',tile);
+    if(row.clues.length)el('p','From “'+row.clues.join('”, “')+'”','dim',tile);
+    const lead=row.lead;
+    if(lead){
+      el('p',lead.source.title,'question',tile);
+      el('p',[lead.date||'No usable date',lead.basis,lead.source.kind].join(' · '),'dim',tile);
+      el('p','Matched “'+lead.terms.join('”, “')+'”','dim',tile);
+      el('p',lead.source.excerpt,'excerpt',tile);
+      const actions=el('div',null,'action',tile);
+      sourceButton('Read source',lead.source,actions);
+      if(lead.reply)sourceButton('Reply · '+lead.signal,lead.reply,actions);
+    }
+    const trial=el('details',null,'',tile);
+    el('summary','Small test','',trial);
+    el('p',row.trial,'',trial);
+  }
+  el('p','Try first','eyebrow section',group);
+  el('p',item.next_test,'',group);
+  const form=el('details',null,'section',group);
+  el('summary','Record a private test result','',form);
+  el('p','Link a note to the idea and any leads you tried. The note stays separate from the evidence.','dim',form);
+  const choices=[];
+  for(const row of item.requirements){
+    if(!row.lead)continue;
+    const pick=el('label',null,'trialPick',form);
+    const check=el('input',null,'',pick);check.type='checkbox';
+    el('span',row.need+' · '+row.lead.source.title,'',pick);
+    choices.push([check,row.lead.source.ref]);
+  }
+  const note=el('textarea',null,'',form);
+  note.maxLength=2000;note.rows=3;note.placeholder='What did you try, and what happened?';
+  const status=el('p','','dim',form);
+  const saveResult=button('Record result',async()=>{
+    const refs=new Map([item.idea.ref,...choices.filter(([box])=>box.checked).map(([,ref])=>ref)]
+      .map(ref=>[ref.locator,ref]));
+    if(refs.size>8){status.textContent='Select up to seven distinct leads per note.';return}
+    saveResult.disabled=true;
+    try{
+      const result=await api('record',{schema:'static.discovery/1',consumer:'workbench',
+        refs:Array.from(refs.values()),note:note.value});
+      note.value='';status.textContent=result.created?'Recorded. See Recent discoveries in Ask Compost.':'Already recorded.';
+    }catch(err){status.textContent=err.message}
+    finally{saveResult.disabled=false}
+  },form,'green');
 }

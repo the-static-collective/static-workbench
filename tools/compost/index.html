@@ -4,25 +4,38 @@
 <link rel="stylesheet" href="desk.css"><script defer src="desk.js"></script>
 <header><div class="brand">
 <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#e6b469"/><path d="M8 32Q24 22 40 32M12 36Q24 29 36 36M24 28V18" stroke="#183e34" stroke-width="2.4"/><path d="M24 21Q10 22 11 11Q23 10 24 21M24 18Q24 6 37 7Q38 18 24 18" fill="#183e34"/></svg>
-<div><small>STATIC COLLECTIVE &nbsp; / &nbsp; 006</small><h1>Compost</h1></div></div>
-<div class="tools"><span id="metrics"></span><button id="feedsOpen">Sources</button><button id="askOpen">Ask Compost</button><button id="basket">Saved</button><button class="gold" id="pack">Export saved ↗</button></div></header>
+<div><small>STATIC COLLECTIVE &nbsp; / &nbsp; 007</small><h1>Compost</h1></div></div>
+<div class="tools"><span id="metrics"></span><button id="germOpen">Germination</button><button id="feedsOpen">Sources</button><button id="askOpen">Ask Compost</button><button id="basket">Saved</button><button class="gold" id="pack">Export saved ↗</button></div></header>
 <main>
 <div id="notice" hidden></div>
+<section id="garden" hidden aria-labelledby="gardenTitle">
+<div class="row"><small>Germination / 007</small><button id="germClose">Close</button></div>
+<h2 id="gardenTitle">What could we build now?</h2>
+<p class="dim">Compare an idea with dated code and reported attempts in other threads. Matches need testing. Dates reflect the records available here.</p>
+<div class="action">
+<label>Old ideas<input type="search" id="germQuery" maxlength="240" placeholder="Project or words"></label>
+<label>Needs, separated by commas<input id="germNeeds" maxlength="480" placeholder="Detect from the idea"></label>
+<label>Compare since (UTC)<input type="date" id="germSince"></label>
+<button id="germGo" class="green">Find leads</button>
+<button id="germAll">Reset</button>
+</div>
+<div id="germResults" aria-live="polite"></div>
+</section>
 <section id="past" hidden aria-labelledby="pastTitle">
-<div class="row"><small>Archaeology / 006</small><button id="closePast">Close</button></div>
+<div class="row"><small>Archaeology / 007</small><button id="closePast">Close</button></div>
 <h2 id="pastTitle">Follow an idea</h2>
 <div class="action" id="pastOptions"></div>
 <div id="pastRows" aria-live="polite"></div>
 </section>
 <section id="feedPanel" hidden>
-<div class="row"><small>Continuous composting / 006</small><button id="feedsClose">Close</button></div>
+<div class="row"><small>Continuous composting / 007</small><button id="feedsClose">Close</button></div>
 <h2>Tracked sources</h2>
 <p class="dim">Use the launcher to add a source or start watching. Choose a source below to see up to 50 recent changes. Historical versions remain searchable.</p>
 <div class="action" id="feeds"></div>
 <div id="events"></div>
 </section>
 <section id="askPanel" hidden>
-<div class="row"><small>Circulation / 006</small><button id="askClose">Close</button></div>
+<div class="row"><small>Circulation / 007</small><button id="askClose">Close</button></div>
 <div class="line">
 <input id="question" aria-label="Question" maxlength="500" placeholder="Have we solved interrupted uploads before?">
 <select id="consumer" aria-label="Consumer">

@@ -37,4 +37,13 @@ async function archaeology(pack,card,mode='all'){
   const {stdout}=await run(win?'py':'python3',args,{maxBuffer:2097152,windowsHide:true});
   return JSON.parse(stdout);
 }
-module.exports={ask,askTerminal,discovery,archaeology};
+async function germinate(pack,query='',since=''){
+  if(typeof pack!=='string'||!pack.trim()||typeof query!=='string'||query.length>240||
+      typeof since!=='string'||(since&&!/^\d{4}-\d{2}-\d{2}$/.test(since)))throw Error('Choose a pack, optional query and date.');
+  const win=process.platform==='win32';
+  const args=[...(win?['-3']:[]),path.join(__dirname,'compost.py'),'germinate',
+              '--pack',path.resolve(pack),'--query='+query,'--since='+since];
+  const {stdout}=await run(win?'py':'python3',args,{maxBuffer:4194304,windowsHide:true});
+  return JSON.parse(stdout);
+}
+module.exports={ask,askTerminal,discovery,archaeology,germinate};

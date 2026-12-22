@@ -481,7 +481,12 @@ python scripts/smoke_webz_custody_browser.py --out browser-artifacts
 
 See [WEBZ-003 design](docs/superpowers/specs/2026-10-06-webz-003-byte-custody.md). Owner protocol changes were merged from `the-static-collective/reLATTE` PR #63.
 
-## Static Compost 006
+## Static Compost 007
+
+[Germination](tools/compost/GERMINATION.md) revisits older ideas when later
+code or human reports suggest a new way forward. Explore the fictional
+pocket jukebox in the separate demo to compare five requirements over time.
+Open each source, adjust the requirements or record a private trial result.
 
 [Archaeology](tools/compost/ARCHAEOLOGY.md) follows an idea through messages,
 code, documents, Git commits and songs. The local timeline distinguishes
