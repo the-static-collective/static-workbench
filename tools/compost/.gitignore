@@ -12,3 +12,4 @@ packs/
 Static-Compost-Private/
 demo-only/
 sample/
+!sample-songs.json

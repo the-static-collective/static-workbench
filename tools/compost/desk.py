@@ -43,6 +43,14 @@ def serve(db,root):
                 op=a.pop('op')
                 if op=='stats':
                     value=c.stats(db)
+                elif op=='feeds':
+                    value=c.intake.feeds(db)
+                elif op=='changes':
+                    value=c.intake.changes(db,**a)
+                elif op=='lineage':
+                    value=c.intake.lineage(db,**a)
+                elif op=='history':
+                    value=c.intake.history(db,**a)
                 elif op=='search':
                     value=c.search(db,**a)
                 elif op=='dig':

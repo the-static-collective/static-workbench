@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "example-dawn",
+      "title": "A Bell for the Morning",
+      "created_at": "2025-01-02T12:15:00Z",
+      "metadata": {
+        "duration": 152,
+        "style": "waltz, fingerpicked guitar",
+        "lyrics": "The bell in the orchard is full of bees.\nEvery hour it rings for the trees."
+      }
+    },
+    {
+      "id": "example-night",
+      "title": "A Bell for the Morning",
+      "parent_id": "example-dawn",
+      "created_at": "2025-11-12T18:00:00Z",
+      "metadata": {
+        "duration": 184,
+        "type": "cover",
+        "style": "nocturne, two voices, glass harmonica",
+        "lyrics": "There’s a bell in the orchard, asleep in the snow.\nWe sing the hour so it won’t have to."
+      }
+    }
+  ]
+}

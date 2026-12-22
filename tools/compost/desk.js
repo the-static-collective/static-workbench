@@ -77,6 +77,22 @@ async function openCard(i,occ){
   el('small',[d.lang||d.tags.join(' · '),s.role,dt,s.branch].filter(Boolean).join('   /   '),'eyebrow',article);
   el('h2',s.title,'',article);
   el('p','Card '+i+'   ·   '+fmt(d.count)+' occurrence'+(d.count===1?'':'s')+'   ·   Unverified excerpt','dim',article);
+  const versions=el('div',null,'',article);
+  api('lineage',{occ:s.occurrence}).then(info=>{
+    if(info.newest){
+      const actions=el('div',null,'action',versions);
+      el('small',info.kind+' · '+(info.current?'Latest tracked version':'Earlier version'),'eyebrow',actions);
+      button('See revisions',()=>{
+        $('feedPanel').hidden=false;
+        sourceEvents('history',{revision:info.newest});
+        $('feedPanel').scrollIntoView({block:'start'});
+      },actions);
+      for(const relative of info.related)
+        button(relative.relation+' · '+relative.title,()=>openCard(relative.id,relative.occurrence),actions);
+    }else if(info.reused){
+      el('p','Reused in '+info.reused+' additional export records.','dim',versions);
+    }
+  });
   if(d.flag)el('p','Possible secret detected. This card cannot be packed.','warning',article);
   if(!s.complete)el('p','Partial import. Resume before packing.','warning',article);
   el('div',d.body,'body'+(d.kind==='code'?' code':''),article);
@@ -301,3 +317,44 @@ button('Recent discoveries',async()=>{
   if(req===asking){$('answers').replaceChildren();renderReturns(rows,$('answers'))}
 },$('examples'));
 for(const name of ['consumer','scope'])$(name).onchange=()=>{asking++;$('answers').replaceChildren()};
+
+let feedRequest=0;
+async function sourceEvents(op,params){
+  const v=++feedRequest,box=$('events');
+  const rows=await api(op,params);
+  if(v!==feedRequest)return;
+  box.replaceChildren();
+  el('small',op==='history'?'Revision history':'Recent changes','eyebrow',box);
+  if(!rows.length)el('p','No changes recorded yet.','dim',box);
+  for(const row of rows){
+    const group=el('section',null,'pair',box);
+    el('small','#'+row.id+' · '+row.state+' · '+row.at+' UTC','eyebrow',group);
+    el('p',row.item,'',group);
+    const links=el('div',null,'action',group);
+    if(row.occurrence)button('Read version',async()=>{
+      await openCard(row.card,row.occurrence);
+      $('reader').scrollIntoView({block:'start'});
+    },links,'green');
+    if(row.previous&&op!=='history')
+      button('Earlier versions',()=>sourceEvents('history',{revision:row.id}),links);
+    const details=el('details',null,'',group);
+    el('summary','Source record','',details);
+    el('pre',JSON.stringify(row,null,2),'',details);
+  }
+  box.scrollTop=0;
+}
+$('feedsOpen').onclick=async()=>{
+  const panel=$('feedPanel'),buttons=$('feeds');
+  panel.hidden=false;panel.scrollIntoView({block:'start'});
+  buttons.replaceChildren();
+  const feeds=await api('feeds');
+  if(!feeds.length)el('p','No tracked sources. In the launcher, choose Add a source to track.','dim',buttons);
+  for(const feed of feeds){
+    const counts=Object.entries(feed.last.counts||{}).map(([k,n])=>n+' '+k).join(', ');
+    const skipped=Object.values(feed.last.skipped||{}).reduce((sum,x)=>sum+x,0);
+    button((feed.enabled?'':'Paused · ')+feed.kind+' / '+feed.name+' · '+(counts||'No changes')+
+      (skipped?' · '+skipped+' skipped':''),()=>sourceEvents('changes',{fid:feed.id}),buttons);
+  }
+  await sourceEvents('changes',{});
+};
+$('feedsClose').onclick=()=>{$('feedPanel').hidden=true};

@@ -1,4 +1,23 @@
-# Static Compost 004
+# Static Compost 005
+
+## Keep a local collection growing
+
+Open **START-WINDOWS.cmd** and choose **Try the separate demo**, or run
+`python3 compost.py demo` on Linux or macOS. Search **A Bell for the Morning**.
+The two invented songs have different IDs. Open either one and follow the
+**parent** or **child** button to see how the lyrics changed.
+**Sources** shows what arrived and when.
+
+For your own collection, choose **Add a source to track** in the launcher.
+Start with a dedicated folder of ChatGPT ZIPs. Next time, drop a finished
+backup into that folder and choose **Refresh tracked sources**. You can
+also watch the folder while the console is open.
+
+The [intake guide](INTAKE.md) covers subsequent backups, Git branches,
+GitBook exports, documents, song catalogs, and returned discoveries. It
+includes a field preview for unfamiliar music exports. You can keep using
+a 001–004 store. The first open adds tables and indexes automatically.
+Keep a copy of the closed private store before upgrading.
 
 ## Ask Compost
 
@@ -8,7 +27,7 @@ The desk starts with **Private archive**. Choose **Saved cards only** to try the
 
 Choose **Return a discovery** to record what happened when you tried a fix or made something new. **Recent discoveries** takes you back to each source. These notes are private, stored separately and never counted as independent evidence. They stay out of exported selections.
 
-Already have a private store? Choose **Open my private desk**. It adds two tables and an index on first use. No ZIP reimport is needed. Back up the private folder while the desk is closed if you want a restore point.
+Already have a private store? Choose **Open my private desk**. No ZIP reimport is needed.
 
 For project integration, see [Circulation](CIRCULATION.md). It covers local Python, Node, the command line, pack boundaries, and the return format.
 
@@ -42,7 +61,7 @@ A private, offline workbench for recovering things worth using twice. Try the sy
 2. Double-click **START-WINDOWS.cmd**. The separate demo includes a tiny radio experiment, an alternate answer, a story, a joke and a research question.
 3. Choose **Import or resume a backup**. Pick your untouched ChatGPT export ZIP. The dialog reports the uncompressed conversation size separately from the media. Make room on your home drive for the index. Several times that conversation size is a reasonable planning allowance, with no guaranteed ratio.
 4. Leave the console open. The importer fingerprints the ZIP, reads conversation data and opens a local browser desk. If the browser does not start, copy the private address from the console into a browser on **the same machine**. Close the console or press Ctrl+C there to stop the desk.
-5. Later choose **Open my private desk**. If interrupted during import, choose the original file again. Run only one importer or desk per store at a time.
+5. Later choose **Open my private desk**. If interrupted during import, choose the original file again. Run only one importer, watcher or desk per store at a time.
 
 The default private folder is **Static-Compost-Private** in your home directory. It contains the SQLite index, packs you export, and a separate demo-only subfolder. Keep it outside any shared or synced folder. The index and packs are plaintext. Protect them like the original. The launcher has no public listener. Never share its temporary address. To relocate the store, use the command line below. Keep the original ZIP for verification and future passes.
 

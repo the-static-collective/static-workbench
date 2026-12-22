@@ -1,5 +1,6 @@
 """Static Compost 004. Offline question and return protocol for local consumers."""
 from contextlib import contextmanager
+from contextlib import nullcontext
 import hashlib
 import json
 import re
@@ -333,7 +334,7 @@ def resolve(db,ref):
     return None
 
 
-def record(db,request):
+def record(db,request,*,commit=True):
     if (not isinstance(request,dict) or set(request)!={'schema','consumer','refs','note'}
             or request['schema']!='static.discovery/1'):
         raise ValueError('Invalid discovery. Only original citations can be returned.')
@@ -342,7 +343,7 @@ def record(db,request):
     for ref in data['refs']:
         if resolve(db,ref) is None:
             raise ValueError('A citation does not resolve in this store. Nothing recorded.')
-    with db:
+    with (db if commit else nullcontext()):
         created=db.execute('INSERT OR IGNORE INTO discoveries(id,consumer,note) VALUES(?,?,?)',
                            (key,data['consumer'],data['note'])).rowcount
         db.executemany('INSERT OR IGNORE INTO discovery_sources VALUES(?,?,?)',

@@ -1,4 +1,4 @@
-"""Static Compost 004 • offline archive, search, and selected portable cards."""
+"""Static Compost 005 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -13,6 +13,8 @@ import sources as src
 import digestion
 import pollination
 import circulation
+import intake
+import catalog
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -56,12 +58,12 @@ def connect(root):
     db.execute("PRAGMA journal_mode=WAL")
     db.execute("PRAGMA synchronous=NORMAL")
     db.execute("PRAGMA cache_size=-24000")
-    db.executescript(SCHEMA + circulation.RETURNS)
+    db.executescript(SCHEMA + circulation.RETURNS + intake.SCHEMA)
     return db
 
 def fragments(text,ctype):
-    if ctype=='code':
-        yield 'code','',0,len(text)
+    if ctype=='code' or ctype.startswith('code/'):
+        yield 'code',ctype.partition('/')[2],0,len(text)
         return
     pos=0
     while m:=FENCE.search(text,pos):
@@ -109,7 +111,10 @@ def index_thread(db,s,locator,token,record):
             db.execute('INSERT INTO hit VALUES(?,?,?,?,?)',(msg,t,key,a,b))
         db.execute('INSERT INTO node VALUES(?,?,?,?,?,?,?)',(t,key,parent,role,stamp,branch,msg))
 
-def ingest(db,path,progress=lambda m: print(m,file=sys.stderr,flush=True),batch=100):
+    return t
+
+
+def ingest(db,path,progress=lambda m: print(m,file=sys.stderr,flush=True),batch=100,reuse=False):
     path=Path(path).expanduser().resolve()
     stat=path.stat()
     kind,items,other=src.inventory(path)
@@ -129,7 +134,15 @@ def ingest(db,path,progress=lambda m: print(m,file=sys.stderr,flush=True),batch=
                 continue
             progress(f"Part {part}/{len(items)} • {n} records already indexed")
             for token,rec,loc in src.read(path,kind,member,n):
-                index_thread(db,s,loc or (fingerprint,member,n),token,rec)
+                prior=None
+                if reuse and kind in ('json','zip'):
+                    prior=db.execute('''SELECT t.id FROM thread t JOIN source s ON t.s=s.id
+                        WHERE t.token=? AND t.cid=? AND s.complete=1 AND s.type IN ('json','zip')
+                        ORDER BY t.id LIMIT 1''',(token,rec[0])).fetchone()
+                if prior:
+                    db.execute('INSERT INTO repeat_threads VALUES(?,?,?,?)',(s,member,n,prior[0]))
+                else:
+                    index_thread(db,s,loc or (fingerprint,member,n),token,rec)
                 n+=1
                 if n%batch==0:
                     db.execute('INSERT OR REPLACE INTO checkpoint VALUES(?,?,?,0)',(s,member,n))
@@ -400,11 +413,35 @@ def main():
     sub.add_parser('record',help='Read a discovery from standard input and link it to its sources')
     ret=sub.add_parser('returns')
     ret.add_argument('--occurrence',type=int)
+    track=sub.add_parser('track')
+    track.add_argument('kind',choices=intake.KINDS)
+    track.add_argument('path',type=Path)
+    track.add_argument('--mapping',type=Path)
+    shape=sub.add_parser('shape')
+    shape.add_argument('path',type=Path)
+    shape.add_argument('--mapping',type=Path)
+    sub.add_parser('feeds')
+    sub.add_parser('history').add_argument('revision',type=int)
+    sub.add_parser('lineage').add_argument('occurrence',type=int)
+    sub.add_parser('pause').add_argument('feed',type=int)
+    for command in ['changes','refresh']:
+        action=sub.add_parser(command)
+        action.add_argument('feed',type=int,nargs='?')
+        if command=='changes':
+            action.add_argument('--limit',type=int,default=50)
+    watch=sub.add_parser('watch')
+    watch.add_argument('--seconds',type=int,default=300)
+    watch.add_argument('--cycles',type=int)
     args=parser.parse_args()
     root=args.store.expanduser().resolve()
     op=args.cmd
     if op=='demo':
         root=root/'demo-only'
+    if op in ('track','shape'):
+        config=json.loads(args.mapping.read_text(encoding='utf-8-sig')) if args.mapping else None
+        if op=='shape':
+            print(json.dumps(catalog.shape(args.path,config),ensure_ascii=False,indent=2))
+            return
     if op=='ask' and args.pack is not None:
         print(json.dumps(circulation.ask_pack(args.pack,args.consumer,args.question,args.limit),
                          ensure_ascii=False,indent=2))
@@ -417,6 +454,36 @@ def main():
     try:
         if op=='import':
             result=ingest(db,args.path)
+        elif op=='track':
+            result=intake.register(db,args.kind,args.path,config)
+        elif op=='feeds':
+            result=intake.feeds(db,local=True)
+        elif op=='lineage':
+            result=intake.lineage(db,args.occurrence)
+        elif op=='history':
+            result=intake.history(db,args.revision)
+        elif op=='refresh':
+            result=intake.refresh(db,args.feed)
+        elif op=='changes':
+            result=intake.changes(db,args.feed,args.limit)
+        elif op=='pause':
+            with db:
+                if not db.execute('UPDATE feeds SET enabled=0 WHERE id=?',(args.feed,)).rowcount:
+                    raise ValueError('Unknown feed.')
+            result={'paused':args.feed}
+        elif op=='watch':
+            if args.seconds<5 or (args.cycles is not None and args.cycles<1):
+                raise ValueError('Use intervals of at least five seconds and a positive cycle count.')
+            cycle=0
+            while True:
+                cycle+=1
+                rows=intake.refresh(db,fast=cycle%12!=1)
+                print(json.dumps({'cycle':cycle,'sources':rows}),flush=True)
+                if cycle==args.cycles:
+                    if any('error' in row for row in rows):
+                        sys.exit(1)
+                    return
+                time.sleep(args.seconds)
         elif op=='ask':
             result=circulation.ask(db,args.consumer,args.question,args.limit,
                                    'archive' if args.archive else 'saved')
@@ -456,10 +523,13 @@ def main():
             if op=='demo':
                 ingest(db,Path(__file__).with_name('demo.json'))
                 ingest(db,Path(__file__).with_name('crossings.json'))
+                intake.register(db,'catalog',Path(__file__).with_name('sample-songs.json'))
             from desk import serve
             serve(db,root)
             return
         print(json.dumps(result,ensure_ascii=False,indent=2))
+        if op=='refresh' and any('error' in row for row in result):
+            sys.exit(1)
     finally:
         db.close()
 

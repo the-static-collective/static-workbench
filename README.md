@@ -481,7 +481,12 @@ python scripts/smoke_webz_custody_browser.py --out browser-artifacts
 
 See [WEBZ-003 design](docs/superpowers/specs/2026-10-06-webz-003-byte-custody.md). Owner protocol changes were merged from `the-static-collective/reLATTE` PR #63.
 
-## Static Compost 004
+## Static Compost 005
+
+[Continuous composting](tools/compost/INTAKE.md) tracks selected local
+ChatGPT backups, documents, GitBook exports, Git branches, music catalogs
+and returned discoveries. Try **Sources** in the demo to explore two
+recordings with the same title and a link between versions.
 
 [Compost](tools/compost/README.md) is a standalone local desk for recovering
 code, creative fragments and problem-solving trails from a private archive.
