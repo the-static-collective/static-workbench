@@ -1,0 +1,30 @@
+{
+  "schema": "sofacarp.graph/2",
+  "donor": "sofa:f53c1e10-5aaf-4c16-a83f-7c7cfd2e268a",
+  "entry": "intake",
+  "nodes": {
+    "intake": {
+      "kind": "hard_policy",
+      "yes": "review",
+      "no": "hold"
+    },
+    "review": {
+      "kind": "calibrated_decision",
+      "yes": "lint",
+      "no": "hold"
+    },
+    "lint": {
+      "kind": "lint_check",
+      "yes": "candidate",
+      "no": "hold"
+    },
+    "candidate": {
+      "kind": "terminal",
+      "status": "CANDIDATE"
+    },
+    "hold": {
+      "kind": "terminal",
+      "status": "HOLD"
+    }
+  }
+}
