@@ -1,0 +1,71 @@
+name: CARPILLARY 005 native and independent replay
+on:
+  push:
+    branches: [experiment/capillary-005-independent-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/CANNON
+          ref: 03f8c012b3d6eb48ed821a2be25aa5fd6a48970c
+          path: cannon-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/GRAFT
+          ref: 5023b594b0daa4f0328d01643a7f258b71f60bb9
+          path: graft-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/MOTIF
+          ref: 5ee9207f04af2826750863526af7f92b31ef8578
+          path: motif-original
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/MOTIF
+          ref: cbd0d6b78df8b026d9865927bbcb6369ab8c59ad
+          path: motif-gap-writer
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Replay native specimen and independent owner proof
+        run: |
+          mkdir -p evidence
+          node scripts/capillary-004.mjs > evidence/native.json
+          python motif-gap-writer/experiments/door-foundry-005/impossibility.py --original motif-original --out evidence/impossibility.json
+          node --test graft-source/test/missing-operator-forge-029.test.mjs
+          node cannon-source/experiments/cannon-094/verify.mjs --graft graft-source --original motif-original --gap evidence/impossibility.json --output evidence/review.json
+      - name: Compare independently generated source and retain refusal boundary
+        run: |
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read=p=>JSON.parse(readFileSync('evidence/'+p+'.json','utf8'));
+          const n=read('native'), r=read('review');
+          assert.equal(r.status,'HOLD_GENERATED_OPERATOR_UNADMITTED');
+          assert.equal(r.generated.source_sha256,n.result.selected.source_sha256);
+          assert.equal(r.generated.source,n.result.selected.source);
+          assert.equal(r.independent_final.correct,6);
+          assert.equal(r.operator_admitted,false);
+          assert.equal(r.automatic_repo_writes,0);
+          assert.equal(r.superior_to_classical_not_claimed,true);
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capillary-005-held-review
+          path: evidence/
+          if-no-files-found: error
