@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import ast
+from collections import Counter
 from hashlib import sha256
 from html import escape
 from io import BytesIO
 from pathlib import PurePosixPath
 import re
 import stat
+import symtable
 import zlib
 from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
@@ -75,11 +77,52 @@ def _constant(node):
     return node.value if isinstance(node, ast.Constant) else None
 
 
+def _click_module_sites(source, module, nodes):
+    """Return direct module call sites with one earlier, unambiguous import.
+
+    This is a bounded evidence rule, not Python name resolution. Calls in
+    nested or conditional sites stay visible as leads, not corroboration.
+    """
+    try:
+        symbols = symtable.symtable(source, "<source study>", "exec")
+    except (SyntaxError, ValueError, RecursionError):
+        return set()
+    imports = Counter(a.asname or a.name.split(".")[0] for n in nodes
+                      if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names)
+    if "*" in imports:
+        return set()
+    uncertain = {name for n in nodes if isinstance(n, ast.Global) for name in n.names}
+    direct, sites = {}, set()
+    for node in module.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for a in node.names:
+                shape = ("module" if isinstance(node, ast.Import) and a.name == "click"
+                         else "option" if isinstance(node, ast.ImportFrom)
+                         and node.level == 0 and node.module == "click" and a.name == "option"
+                         else None)
+                if shape:
+                    name = a.asname or a.name
+                    symbol = symbols.lookup(name)
+                    if imports[name] == 1 and name not in uncertain and not symbol.is_assigned():
+                        direct[name] = shape
+        candidates = (node.decorator_list if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+                      else [node.value] if isinstance(node, (ast.Expr, ast.Assign, ast.AnnAssign)) else [])
+        for call in candidates:
+            if not isinstance(call, ast.Call):
+                continue
+            fn = call.func
+            if ((isinstance(fn, ast.Name) and direct.get(fn.id) == "option")
+                    or (isinstance(fn, ast.Attribute) and fn.attr == "option"
+                        and isinstance(fn.value, ast.Name) and direct.get(fn.value.id) == "module")):
+                sites.add(call)
+    return sites
+
+
 def _scan(source):
     try:
         module = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError):
-        return "SYNTAX_NOT_PARSED", []
+        return "SYNTAX_NOT_PARSED", [], []
     # Intentionally syntactic: direct import names and simple constructor assignments.
     nodes = list(ast.walk(module))
     arg_aliases, click_aliases, arg_constructors, click_options = set(), set(), set(), set()
@@ -102,7 +145,8 @@ def _scan(source):
             fn = node.value.func
             if _attr(fn, arg_aliases, "ArgumentParser") or (isinstance(fn, ast.Name) and fn.id in arg_constructors):
                 parsers.update(t.id for t in node.targets if isinstance(t, ast.Name))
-    result = []
+    click_sites = _click_module_sites(source, module, nodes)
+    result, leads = [], []
     for node in nodes:
         if not isinstance(node, ast.Call) or any(k.arg is None for k in node.keywords):
             continue
@@ -115,7 +159,8 @@ def _scan(source):
             result.append(("cli.boolean-switch", "argparse.switch", "on" if kw["action"] == "store_true" else "off", node.lineno))
         elif ((_attr(fn, click_aliases, "option") or (isinstance(fn, ast.Name) and fn.id in click_options))
               and kw.get("is_flag") is True and "flag_value" not in kw):
-            result.append(("cli.boolean-switch", "click.switch", "unspecified", node.lineno))
+            (result if node in click_sites else leads).append(
+                ("cli.boolean-switch", "click.switch", "unspecified", node.lineno))
     for node in module.body:
         if isinstance(node, ast.If) and isinstance(node.test, ast.Compare):
             test = node.test
@@ -123,7 +168,10 @@ def _scan(source):
                     and len(test.ops) == 1 and isinstance(test.ops[0], ast.Eq)
                     and _constant(test.comparators[0]) == "__main__"):
                 result.append(("python.main-guard", "python.module-entry", "not-applicable", node.lineno))
-    return "STATIC_SYNTAX_ONLY", sorted(set(result), key=lambda r: (r[3], r[0], r[1], r[2]))
+    def ordered(rows):
+        return sorted(set(rows), key=lambda r: (r[3], r[0], r[1], r[2]))
+
+    return "STATIC_SYNTAX_ONLY", ordered(result), ordered(leads)
 
 
 def _epub(files):
@@ -151,7 +199,7 @@ def _epub(files):
 def read_source(raw, kind):
     from .book_intake import BookError, read_book
 
-    files, meta, hits, seen, truncated = [], [], {}, set(), False
+    files, meta, hits, leads, seen, truncated = [], [], {}, [], set(), False
     for section, (name, data) in enumerate(_files(raw, kind)):
         try:
             source = data.decode("utf-8-sig")
@@ -160,19 +208,24 @@ def read_source(raw, kind):
         if "\x00" in source or len(source.splitlines()) > 5000:
             raise BookError("Source contains NUL bytes or exceeds the line limit.")
         files.append((name, source))
-        status, observations = _scan(source)
+        status, observations, unresolved = _scan(source)
         key = _sha(data)
         meta.append({"section": section, "file": name, "file_sha256": key, "scan": status})
-        for pattern, variant, direction, line in observations:
-            tag = (key, pattern, variant, direction, line)
-            if tag in seen:
-                continue
-            if len(seen) >= MAX_MATCHES:
-                truncated = True
-                break
-            seen.add(tag)
-            hits.setdefault(pattern, []).append({"file": name, "line": line, "file_sha256": key,
-                                                "variant": variant, "direction": direction})
+        for role, rows in (("evidence", observations), ("lead", unresolved)):
+            for pattern, variant, direction, line in rows:
+                tag = (key, pattern, variant, direction, line, role)
+                if tag in seen:
+                    continue
+                if len(seen) >= MAX_MATCHES:
+                    truncated = True
+                    break
+                seen.add(tag)
+                record = {"file": name, "line": line, "file_sha256": key, "variant": variant,
+                          "direction": direction}
+                if role == "lead":
+                    leads.append({**record, "pattern": pattern, "reason": "CLICK_BINDING_NOT_ESTABLISHED"})
+                else:
+                    hits.setdefault(pattern, []).append(record)
     book = read_book(_epub(files), "epub")
     groups = []
     for pattern, evidence in sorted(hits.items()):
@@ -184,5 +237,6 @@ def read_source(raw, kind):
     return {**book, "study_kind": "source", "source_files": meta, "pattern_cartridge": {
         "schema": "workbench.source-pattern-cartridge/v0",
         "input_sha256": _sha(raw), "snapshot_id": book["id"], "truncated": truncated,
-        "patterns": groups, "execution_permitted": False, "learner_updated": False,
+        "patterns": groups, "syntax_leads": leads,
+        "execution_permitted": False, "learner_updated": False,
     }}

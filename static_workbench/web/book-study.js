@@ -118,7 +118,15 @@
             add('li', group.pattern + ' · ' + group.variants.join(' / ') + ' · ' +
                 group.distinct_file_contents + ' distinct file contents · ' + refs, sourceList);
           }
-          if (!data.pattern_cartridge.patterns.length) add('li', 'No supported structural patterns found.', sourceList);
+          const leads = data.pattern_cartridge.syntax_leads || [];
+          for (const lead of leads.slice(0, 4)) {
+            add('li', lead.file + ':' + lead.line +
+                ' · Looks like a Click switch, but the import could not be confirmed here. Not counted.', sourceList);
+          }
+          if (leads.length > 4) add('li', (leads.length - 4) + ' more unconfirmed leads in the download.', sourceList);
+          if (!data.pattern_cartridge.patterns.length && !leads.length) {
+            add('li', 'No supported structural patterns found.', sourceList);
+          }
           if (data.pattern_cartridge.truncated) add('li', 'Observation limit reached; some occurrences are not shown.', sourceList);
         }
       } catch (error) {

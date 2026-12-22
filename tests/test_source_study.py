@@ -53,6 +53,45 @@ class SourceStudyTests(unittest.TestCase):
         self.assertTrue(all("file_sha256" in e and e["line"] > 0 for e in group["evidence"]))
         self.assertEqual(len(group["evidence"]), 3)
 
+    def test_shadowed_click_is_a_lead_not_a_second_dialect(self):
+        fixture = Path(__file__).parent / "fixtures/source-study/shadowed-click.py"
+        data = package([("argparse.py", ARGPARSE), ("lookalike.py", fixture.read_bytes())])
+        cartridge = read_source(data, "zip")["pattern_cartridge"]
+        switch = cartridge["patterns"][0]
+        self.assertEqual(switch["variants"], ["argparse.switch"])
+        self.assertEqual(switch["distinct_file_contents"], 1)
+        self.assertEqual(switch["status"], "OBSERVED_NOT_TESTED")
+        lead, = cartridge["syntax_leads"]
+        self.assertEqual((lead["file"], lead["line"], lead["variant"], lead["reason"]),
+                         ("lookalike.py", 5, "click.switch", "CLICK_BINDING_NOT_ESTABLISHED"))
+
+    def test_rejected_click_does_not_taint_a_real_alias_in_same_file(self):
+        source = CLICK + b"\ndef describe(cli):\n    return cli.option('--lookalike', is_flag=True)\n"
+        data = package([("argparse.py", ARGPARSE), ("mixed.py", source)])
+        cartridge = read_source(data, "zip")["pattern_cartridge"]
+        switch = cartridge["patterns"][0]
+        self.assertEqual(switch["status"], "SHARED_SHAPE_NOT_TESTED")
+        self.assertEqual([x["line"] for x in switch["evidence"] if x["file"] == "mixed.py"], [2])
+        self.assertEqual([x["line"] for x in cartridge["syntax_leads"]], [6])
+
+    def test_rebound_and_conditional_click_are_leads_only(self):
+        for code in [
+            b"import click\nclick = another\nclick.option('--demo', is_flag=True)\n",
+            b"if available:\n    import click\nclick.option('--demo', is_flag=True)\n",
+            b"click.option('--demo', is_flag=True)\nimport click\n",
+            b"from click import option as opt\nfrom another import opt\nopt('--demo', is_flag=True)\n",
+        ]:
+            with self.subTest(code=code):
+                cartridge = read_source(code, "py")["pattern_cartridge"]
+                self.assertEqual(cartridge["patterns"], [])
+                self.assertEqual(len(cartridge["syntax_leads"]), 1)
+
+    def test_direct_import_keeps_top_level_decorator(self):
+        code = b"from click import option as opt\n@opt('--demo', is_flag=True)\ndef app(demo): pass\n"
+        cartridge = read_source(code, "py")["pattern_cartridge"]
+        self.assertEqual(cartridge["patterns"][0]["variants"], ["click.switch"])
+        self.assertEqual(cartridge["syntax_leads"], [])
+
     def test_blocks_archive_paths_links_and_no_python(self):
         bad_link = ZipInfo("module.py")
         bad_link.create_system = 3

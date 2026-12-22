@@ -21,11 +21,14 @@ def fixture():
     with ZipFile(out, "w") as z:
         z.writestr("arg.py", "import argparse\np = argparse.ArgumentParser()\np.add_argument('--preview', action='store_true')\n")
         z.writestr("decorator.py", "import click\n@click.option('--check',is_flag=True)\ndef main(check): pass\n")
+        shadowed = ROOT / "tests/fixtures/source-study/shadowed-click.py"
+        z.writestr("lookalike.py", shadowed.read_bytes())
     return out.getvalue()
 
 
 def main():
-    raw = Path(os.environ["BOOK_SOURCE_ARCHIVE"]).read_bytes() if os.environ.get("BOOK_SOURCE_ARCHIVE") else fixture()
+    external = os.environ.get("BOOK_SOURCE_ARCHIVE")
+    raw = Path(external).read_bytes() if external else fixture()
     with TemporaryDirectory() as folder, socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -66,12 +69,18 @@ def main():
                   dt.items.add(new File([new Uint8Array(bytes)],'package.zip',{type:'application/zip'}));
                   el.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));
                 }""", list(raw))
-                expect(page.locator("#study-status")).to_contain_text("2 Python file(s) read without running")
+                count = 2 if external else 3
+                expect(page.locator("#study-status")).to_contain_text(f"{count} Python file(s) read without running")
                 expect(page.locator("#study-source-list")).to_contain_text("argparse.switch / click.switch")
+                if not external:
+                    expect(page.locator("#study-source-list")).to_contain_text("lookalike.py:5")
+                    expect(page.locator("#study-source-list")).to_contain_text("Not counted.")
                 with page.expect_download() as saved:
                     page.get_by_role("button", name="Download pattern cartridge").click()
                 packet = json.loads(saved.value.path().read_text())
                 assert packet["patterns"][0]["distinct_file_contents"] == 2
+                if not external:
+                    assert packet["syntax_leads"][0]["reason"] == "CLICK_BINDING_NOT_ESTABLISHED"
                 assert not packet["execution_permitted"] and not packet["learner_updated"]
                 assert not outbound, outbound
                 browser.close()

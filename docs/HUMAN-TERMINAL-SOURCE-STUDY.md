@@ -24,8 +24,14 @@ is not used for source study.
    variants and exact file/line anchors, collapses exact duplicate file
    contents for comparison, and can export a read-only pattern cartridge.
    That cartridge contains no source excerpts and grants no capability.
-   AST evidence does not prove name binding, reachability, behavior,
-   compatibility, project independence, or permission to reuse source.
+   Click calls count only at a supported direct module site after a unique
+   top-level import with no competing static binding. Other Click-shaped
+   calls remain visible and downloadable as `syntax_leads`, but do not
+   add a dialect or a file to the comparison. This deliberately abstains
+   on nested or conditional Click calls, including potentially valid ones.
+   This is not general Python name resolution. In particular the argparse
+   recognizer is unchanged, and dynamic rebinding, reachability, behavior,
+   compatibility, project independence, and reuse rights are not proved.
 3. **Execution:** separate trusted trial, no upload execution. For the
    reviewed Click/argparse pair, an authored target template tries the
    already-defined boolean-switch shape on a new task. The program runs in a
@@ -57,6 +63,17 @@ flag, bad value, and disallowed abbreviated name.
 PYTHONPATH=. python scripts/source_pattern_trial.py path/to/two-source-files.zip
 ```
 
-This experiment is local only. The next meaningful step is adding another
-structural class, a deliberately misleading counterexample, and a
-different held-out target, then recording comparable receipts before and after.
+## Counterexample: same spelling, different binding
+
+[Regression fixture](../tests/fixtures/source-study/shadowed-click.py) and
+[before/after receipt](receipts/source-study-002.json). The function's
+`click` argument shadows the imported name. The original scanner counted
+it as a second dialect beside real argparse and let the separate trusted
+trial run. The revised scanner leaves the call visible at its original
+line, but excludes it from comparison: argparse stands alone and the trial
+does not run. The real Click and CPython controls still qualify and the
+same four trusted target checks still pass. Neither scanner runs donor code.
+The fixture is retained with its expected decision so the next pass can
+challenge this rule without changing the execution checks.
+
+This experiment is local only.
