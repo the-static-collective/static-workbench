@@ -1,4 +1,4 @@
-"""Static Compost 005 • offline archive, search, and selected portable cards."""
+"""Static Compost 006 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -15,6 +15,7 @@ import pollination
 import circulation
 import intake
 import catalog
+import archaeology
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -420,6 +421,12 @@ def main():
     shape=sub.add_parser('shape')
     shape.add_argument('path',type=Path)
     shape.add_argument('--mapping',type=Path)
+    trace=sub.add_parser('archaeology',help='Follow recorded links and possible connections from an occurrence')
+    trace.add_argument('seed',help='Local occurrence number, or card hash with --pack')
+    trace.add_argument('--pack',type=Path)
+    trace.add_argument('--mode',choices=('all','recorded'),default='all')
+    trace.add_argument('--depth',type=int,default=4)
+    trace.add_argument('--limit',type=int,default=14)
     sub.add_parser('feeds')
     sub.add_parser('history').add_argument('revision',type=int)
     sub.add_parser('lineage').add_argument('occurrence',type=int)
@@ -442,6 +449,10 @@ def main():
         if op=='shape':
             print(json.dumps(catalog.shape(args.path,config),ensure_ascii=False,indent=2))
             return
+    if op=='archaeology' and args.pack is not None:
+        result=archaeology.trace_pack(args.pack,args.seed,args.limit,args.depth,args.mode)
+        print(json.dumps(result,ensure_ascii=False,indent=2))
+        return
     if op=='ask' and args.pack is not None:
         print(json.dumps(circulation.ask_pack(args.pack,args.consumer,args.question,args.limit),
                          ensure_ascii=False,indent=2))
@@ -456,6 +467,8 @@ def main():
             result=ingest(db,args.path)
         elif op=='track':
             result=intake.register(db,args.kind,args.path,config)
+        elif op=='archaeology':
+            result=archaeology.trace(db,int(args.seed),args.limit,args.depth,args.mode)
         elif op=='feeds':
             result=intake.feeds(db,local=True)
         elif op=='lineage':
@@ -524,6 +537,7 @@ def main():
                 ingest(db,Path(__file__).with_name('demo.json'))
                 ingest(db,Path(__file__).with_name('crossings.json'))
                 intake.register(db,'catalog',Path(__file__).with_name('sample-songs.json'))
+                ingest(db,Path(__file__).with_name('orchard.json'))
             from desk import serve
             serve(db,root)
             return

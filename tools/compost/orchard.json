@@ -1,0 +1,13 @@
+[
+  {
+    "id": "orchard-clock",
+    "title": "The clock that kept bees",
+    "current_node": "chime",
+    "mapping": {
+      "joke": {"message": {"author": {"role": "user"}, "create_time": 1680220800,
+        "content": {"parts": ["Why was the orchard clock buzzing? The bell in the orchard is full of bees. What if each hour played a different note?"]}}},
+      "chime": {"parent": "joke", "message": {"author": {"role": "assistant"}, "create_time": 1680307200,
+        "content": {"parts": ["Give each hour a note from a short scale and repeat the pattern.\n\n```python\ndef chime(hour):\n    return ('C', 'D', 'E', 'G', 'A')[hour % 5]\n```"]}}}
+    }
+  }
+]

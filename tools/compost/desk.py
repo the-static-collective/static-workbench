@@ -51,6 +51,8 @@ def serve(db,root):
                     value=c.intake.lineage(db,**a)
                 elif op=='history':
                     value=c.intake.history(db,**a)
+                elif op=='archaeology':
+                    value=c.archaeology.trace(db,**a)
                 elif op=='search':
                     value=c.search(db,**a)
                 elif op=='dig':

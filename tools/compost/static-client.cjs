@@ -28,4 +28,13 @@ function discovery(response,index,note){
     throw Error('Choose one result and enter a short note.');
   return {schema:'static.discovery/1',consumer:response.consumer,refs:item.sources.map(s=>s.ref),note};
 }
-module.exports={ask,askTerminal,discovery};
+async function archaeology(pack,card,mode='all'){
+  if(typeof pack!=='string'||!pack.trim()||typeof card!=='string'||!/^([a-f0-9]{64})$/.test(card)||
+     !['all','recorded'].includes(mode))throw Error('Choose a pack, card hash and trail mode.');
+  const win=process.platform==='win32';
+  const args=[...(win?['-3']:[]),path.join(__dirname,'compost.py'),'archaeology',card,
+              '--pack',path.resolve(pack),'--mode',mode];
+  const {stdout}=await run(win?'py':'python3',args,{maxBuffer:2097152,windowsHide:true});
+  return JSON.parse(stdout);
+}
+module.exports={ask,askTerminal,discovery,archaeology};

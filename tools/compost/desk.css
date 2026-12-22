@@ -4,3 +4,18 @@
 .pair{border-top:1px solid var(--line);padding:18px 0 8px}.pair h3{font:24px/1.25 Georgia,serif;margin:8px 0}.pair .question{margin-top:15px;font-weight:600;color:var(--pine)}.pair .excerpt{margin:14px 0}
 #askPanel{margin:20px 0 0;background:var(--paper);border:1px solid var(--line);padding:clamp(14px,2vw,30px);border-radius:16px;overflow-wrap:anywhere}#askPanel .line{margin:14px 0 8px;flex-wrap:wrap}#question{min-width:min(250px,100%)}#answers{max-height:64vh;overflow:auto;padding-right:8px}.citations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px;margin:12px 0}.citation{background:#f1f2e9;border-radius:12px;padding:16px}.citation .excerpt{max-height:230px;overflow:auto}#askPanel .row small{color:var(--pine)}#examples button{font-size:13px;padding:7px 10px}
 #feedPanel{background:var(--paper);margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}#events{max-height:52vh;overflow:auto}#feeds button{text-align:left;overflow-wrap:anywhere;max-width:100%}header{flex-wrap:wrap}
+#past{background:var(--paper);margin-top:18px;padding:clamp(16px,2.5vw,32px);border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}
+#pastRows{max-height:62vh;overflow:auto;padding:6px}
+.moment{display:grid;grid-template-columns:125px minmax(0,1fr);gap:16px;position:relative;border-left:3px solid #34705b;padding:18px 14px 9px 22px;margin:12px 0 0 6px}
+.moment:before{content:'';position:absolute;top:22px;left:-7px;width:11px;height:11px;border-radius:50%;background:#34705b;box-shadow:0 0 0 3px var(--paper)}
+.moment.possible{border-left:3px dashed #ce9130}
+.moment.possible:before{background:#ce9130}
+.moment.seed{background:#eaf2e8;border-radius:0 12px 12px 0}
+.moment:focus{outline:2px solid var(--pine);outline-offset:1px}
+.moment h3{font:24px/1.25 Georgia,serif;margin:6px 0 10px}
+.moment .excerpt{max-height:180px;overflow:auto}
+.moment .when{display:flex;flex-direction:column}
+.moment .when small{font:13px system-ui;text-transform:none;letter-spacing:0}
+.moment .jump{display:block;background:none;border:0;padding:6px 0;text-decoration:underline;color:var(--pine)}
+.clue{font:19px/1.4 Georgia,serif;color:#805015;margin:7px 0}
+@media(max-width:650px){.moment{grid-template-columns:minmax(0,1fr);gap:8px;padding:15px 5px 6px 13px}.moment .when{flex-direction:row;align-items:center;gap:8px}}

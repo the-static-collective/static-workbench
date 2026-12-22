@@ -1,4 +1,16 @@
-# Static Compost 005
+# Static Compost 006
+
+## Follow an idea through time
+
+Open **START-WINDOWS.cmd** and choose **Try the separate demo**, or run
+`python3 compost.py demo`. Search for **chime**, choose **Code**, open
+the Python function and select **Archaeology**. Follow it back to a joke
+and look for the line that reappears in a song. Switch to **Recorded only**
+to check which links depend on matching words.
+
+The [Archaeology guide](ARCHAEOLOGY.md) explains the five fictional stops,
+how to read dates and evidence, and how Python and Node consumers can trace
+ideas inside an exported selection. Existing stores work without reimport.
 
 ## Keep a local collection growing
 
@@ -16,7 +28,7 @@ also watch the folder while the console is open.
 The [intake guide](INTAKE.md) covers subsequent backups, Git branches,
 GitBook exports, documents, song catalogs, and returned discoveries. It
 includes a field preview for unfamiliar music exports. You can keep using
-a 001–004 store. The first open adds tables and indexes automatically.
+a 001–005 store. The first open adds tables and indexes automatically.
 Keep a copy of the closed private store before upgrading.
 
 ## Ask Compost

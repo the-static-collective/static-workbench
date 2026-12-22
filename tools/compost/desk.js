@@ -78,6 +78,7 @@ async function openCard(i,occ){
   el('h2',s.title,'',article);
   el('p','Card '+i+'   ·   '+fmt(d.count)+' occurrence'+(d.count===1?'':'s')+'   ·   Unverified excerpt','dim',article);
   const versions=el('div',null,'',article);
+  if(s.complete&&!d.flag)button('Archaeology',()=>explore(s.occurrence),el('div',null,'action',versions),'green');
   api('lineage',{occ:s.occurrence}).then(info=>{
     if(info.newest){
       const actions=el('div',null,'action',versions);
@@ -109,7 +110,9 @@ async function openCard(i,occ){
     button(d.saved?(d.pick===s.occurrence?'Update saved card':'Save this origin instead'):'★ Save card',()=>change(true),actions,'green');
     if(d.saved)button('Remove',()=>change(false),actions);
     let copy=button('Copy text',async()=>{await navigator.clipboard.writeText(d.body);copy.textContent='Copied'},actions);
-    if(s.complete&&!d.flag)button('Cross-pollinate ↗',()=>weave('all'),actions,'gold');
+    if(s.complete&&!d.flag){
+      button('Cross-pollinate ↗',()=>weave('all'),actions,'gold');
+    }
     button('Shared words',async()=>{
       const request=++run;
       const result=await api('related',{i,occ:s.occurrence});
@@ -358,3 +361,80 @@ $('feedsOpen').onclick=async()=>{
   await sourceEvents('changes',{});
 };
 $('feedsClose').onclick=()=>{$('feedPanel').hidden=true};
+
+let pastRequest=0;
+$('closePast').onclick=()=>{pastRequest++;$('past').hidden=true};
+async function explore(occ,mode='all'){
+  const request=++pastRequest,panel=$('past'),rows=$('pastRows'),opts=$('pastOptions');
+  panel.hidden=false;
+  opts.replaceChildren();
+  rows.replaceChildren();
+  $('pastTitle').textContent='Follow an idea';
+  el('p','Looking for connections in this archive…','dim',rows);
+  panel.scrollIntoView({block:'start'});
+  let data;
+  try{
+    data=await api('archaeology',{occ,mode});
+  }catch(err){
+    if(request===pastRequest)rows.textContent=err.message;
+    return;
+  }
+  if(request!==pastRequest)return;
+  const entries=data.entries;
+  const byStep=new Map(entries.map(e=>[e.step,e]));
+  const seed=byStep.get(1);
+  $('pastTitle').textContent=seed.title;
+  for(const [value,label] of [['all','Include possible links'],['recorded','Recorded only']]){
+    const b=button(label,()=>explore(occ,value),opts,value===mode?'green':'');
+    b.setAttribute('aria-pressed',String(value===mode));
+  }
+  el('span',entries.length+' entries · '+new Set(entries.map(e=>e.medium)).size+' formats · bounded search','dim',opts);
+  rows.replaceChildren();
+  el('p',entries.length===1?'No other connections found in this view.':
+     'Dates run from earliest to latest in UTC. Numbers point back to the chosen source at #1. A match alone cannot establish influence.','dim',rows);
+  const nodes=new Map();
+  let undated=false;
+  for(const e of entries){
+    if(!e.date&&!undated){
+      el('h3','Undated sources','section',rows);
+      undated=true;
+    }
+    const group=el('section',null,'moment'+(e.step===1?' seed':e.possible?' possible':''),rows);
+    nodes.set(e.step,group);
+    group.tabIndex=-1;
+    const line=el('div',null,'when',group);
+    el('b',e.date||'Undated','',line);
+    el('small',e.date_basis||'No source time','dim',line);
+    const box=el('div',null,'',group);
+    el('small',['#'+e.step,e.medium,e.language,e.role,e.branch].filter(Boolean).join(' · '),'eyebrow',box);
+    el('h3',e.title,'',box);
+    if(!e.via)el('strong','Your starting point','',box);
+    else{
+      const via=e.via,other=byStep.get(via.step);
+      const basis=via.evidence==='match'?'Possible link':e.possible?'Recorded link on a possible path':'Recorded link';
+      el('b',basis+' · '+via.relation,'',box);
+      if(via.clues.length)el('p',via.clues.map(x=>'“'+x+'”').join(' · '),'clue',box);
+      button('Via #'+via.step+' · '+other.medium,()=>{
+        const target=nodes.get(via.step);
+        target.focus({preventScroll:true});
+        target.scrollIntoView({block:'center'});
+      },box,'jump');
+      if(via.only_via.length||via.only_here.length){
+        const delta=el('details',null,'',box);
+        el('summary','Compare wording','',delta);
+        for(const [step,words] of [[via.step,via.only_via],[e.step,via.only_here]]){
+          if(words.length)el('p','Only in #'+step+' · '+words.join(', '),'',delta);
+        }
+        el('p','Selected words from the first 10,000 characters of each source.','dim',delta);
+      }
+    }
+    el('p',e.excerpt+(e.clipped?'…':''),'excerpt',box);
+    const actions=el('div',null,'action',box);
+    button('Read source',async()=>{
+      await openCard(e.id,e.occurrence);
+      $('reader').scrollIntoView({block:'start'});
+    },actions,'green');
+    if(e.step!==1)button('Start here',()=>explore(e.occurrence,mode),actions);
+  }
+  rows.scrollTop=0;
+}

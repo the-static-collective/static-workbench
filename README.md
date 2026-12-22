@@ -481,7 +481,12 @@ python scripts/smoke_webz_custody_browser.py --out browser-artifacts
 
 See [WEBZ-003 design](docs/superpowers/specs/2026-10-06-webz-003-byte-custody.md). Owner protocol changes were merged from `the-static-collective/reLATTE` PR #63.
 
-## Static Compost 005
+## Static Compost 006
+
+[Archaeology](tools/compost/ARCHAEOLOGY.md) follows an idea through messages,
+code, documents, Git commits and songs. The local timeline distinguishes
+recorded relationships from text matches. Search for **chime** in the
+demo and open the Python card to follow a trail across five sources.
 
 [Continuous composting](tools/compost/INTAKE.md) tracks selected local
 ChatGPT backups, documents, GitBook exports, Git branches, music catalogs
