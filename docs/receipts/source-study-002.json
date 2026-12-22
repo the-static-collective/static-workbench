@@ -1,0 +1,137 @@
+{
+  "schema": "workbench.source-study-comparison/v0",
+  "baseline_commit": "9a077ba1daee5cceb14e95b5673997109661bb88",
+  "counterexample": {
+    "id": "same-spelling-different-binding",
+    "fixture": "tests/fixtures/source-study/shadowed-click.py",
+    "line": 5,
+    "expected_reason": "CLICK_BINDING_NOT_ESTABLISHED",
+    "expected_trial": "HOLD",
+    "before": {
+      "source_file_sha256": {
+        "argparse.py": "f81321cf6a81493c94dc92921b1de3bb7cdcdf5f4530d5973f129885173b9a70",
+        "lookalike.py": "b4c142ed4842734274b81be3a501cbea8218bee8c176e2704cbb864469c3c6b9"
+      },
+      "variants": [
+        "argparse.switch",
+        "click.switch"
+      ],
+      "distinct_file_contents": 2,
+      "interpretation": "SHARED_SHAPE_NOT_TESTED",
+      "syntax_leads": [],
+      "separate_target_trial": {
+        "schema": "workbench.source-pattern-transfer-trial/v0",
+        "status": "PASS",
+        "observed_variants": [
+          "argparse.switch",
+          "click.switch"
+        ],
+        "source_file_contents": 2,
+        "case_results": [
+          {
+            "argv": [],
+            "pass": true
+          },
+          {
+            "argv": [
+              "--show-count"
+            ],
+            "pass": true
+          },
+          {
+            "argv": [
+              "--show-count=false"
+            ],
+            "pass": true
+          },
+          {
+            "argv": [
+              "--show"
+            ],
+            "pass": true
+          }
+        ],
+        "new_program_sha256": "3436b845b2487d4a9395b957e8d46f49a2c13edec99770558e4554a2b0a41ea3",
+        "donor_code_executed": false,
+        "new_rule_auto_admitted": false
+      }
+    },
+    "after": {
+      "source_file_sha256": {
+        "argparse.py": "f81321cf6a81493c94dc92921b1de3bb7cdcdf5f4530d5973f129885173b9a70",
+        "lookalike.py": "b4c142ed4842734274b81be3a501cbea8218bee8c176e2704cbb864469c3c6b9"
+      },
+      "variants": [
+        "argparse.switch"
+      ],
+      "distinct_file_contents": 1,
+      "interpretation": "OBSERVED_NOT_TESTED",
+      "syntax_leads": [
+        {
+          "file": "lookalike.py",
+          "line": 5,
+          "file_sha256": "b4c142ed4842734274b81be3a501cbea8218bee8c176e2704cbb864469c3c6b9",
+          "variant": "click.switch",
+          "direction": "unspecified",
+          "pattern": "cli.boolean-switch",
+          "reason": "CLICK_BINDING_NOT_ESTABLISHED"
+        }
+      ],
+      "separate_target_trial": {
+        "status": "HOLD",
+        "reason": "NEED_TWO_STATIC_DIALECTS"
+      }
+    }
+  },
+  "real_donors_unchanged": {
+    "source_file_sha256": {
+      "argparse.py": "f81321cf6a81493c94dc92921b1de3bb7cdcdf5f4530d5973f129885173b9a70",
+      "click.py": "f71e14c39b440c36d006e6152f06942932ac60359e2a8b987099ab464bf176eb"
+    },
+    "variants": [
+      "argparse.switch",
+      "click.switch"
+    ],
+    "distinct_file_contents": 2,
+    "interpretation": "SHARED_SHAPE_NOT_TESTED",
+    "syntax_leads": [],
+    "separate_target_trial": {
+      "schema": "workbench.source-pattern-transfer-trial/v0",
+      "status": "PASS",
+      "observed_variants": [
+        "argparse.switch",
+        "click.switch"
+      ],
+      "source_file_contents": 2,
+      "case_results": [
+        {
+          "argv": [],
+          "pass": true
+        },
+        {
+          "argv": [
+            "--show-count"
+          ],
+          "pass": true
+        },
+        {
+          "argv": [
+            "--show-count=false"
+          ],
+          "pass": true
+        },
+        {
+          "argv": [
+            "--show"
+          ],
+          "pass": true
+        }
+      ],
+      "new_program_sha256": "3436b845b2487d4a9395b957e8d46f49a2c13edec99770558e4554a2b0a41ea3",
+      "donor_code_executed": false,
+      "new_rule_auto_admitted": false
+    }
+  },
+  "donor_code_executed": false,
+  "execution_template_changed": false
+}
