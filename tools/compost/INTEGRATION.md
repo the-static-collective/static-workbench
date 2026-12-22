@@ -36,3 +36,40 @@ Each line in cards.jsonl has schema **static.compost/1**. Use **id** as the cont
 ## A useful second pass
 
 Start with ten real feedback trails. For each, check the original problem, the attempted fix, what the user actually observed and any subsequent reversal. Test recoverable code against current sources in an isolated project. Keep test receipts separately and link them to card IDs. Compare the resulting useful cases against the keyword matches before adding a local model. For creative work, measure which rediscovered fragments actually turn into new songs, jokes or pages. Those outcomes are more informative than counts of generated summaries.
+
+## 002 · Workbench to MOTIF
+
+Run these commands inside the tool directory. Use the **occurrence** from a specific result, which can differ from its deduplicated card ID. Omit the project term for a corpus-wide view. The example number 5 refers to the feedback in a freshly imported demo. For command-line demo use, first import demo.json into a fresh store and specify that same store before each command.
+
+~~~sh
+python3 compost.py dig feedback "radio" --branch current
+python3 compost.py dig loose
+python3 compost.py dig history "orchard" --limit 12
+python3 compost.py trail 5
+python3 compost.py motif 5
+~~~
+
+The first four commands print private material. The last returns a MOTIF Reasoning Spine case as JSON. A local consumer with a trusted MOTIF checkout available on PYTHONPATH can use the bridge directly.
+
+~~~python
+from contextlib import closing
+from pathlib import Path
+from compost import connect
+from digestion import discover, motif_case
+from motif.reason_spine import analyze
+
+with closing(connect(Path.home() / "Static-Compost-Private")) as db:
+    for row in discover(db, mode="feedback", q="radio", branch="current"):
+        try:
+            case = motif_case(db, row["occurrence"])
+        except ValueError:
+            continue  # No intact human report and preceding response.
+        plan = analyze(case)
+        print(case["compost"]["pair"], plan["next_probe"])
+~~~
+
+The two checks ask whether a fixed acceptance test passes on a baseline and with the proposed change. All four combinations remain possible. Historical feedback is on a separate test with status **reported**, even when the text sounds certain. It cannot eliminate hypotheses. Every case represents one pair. Keep pairs separate. A shared conversation ID supplies one source root across exports. Hashes support linkage and are not anonymization.
+
+Compatibility was checked against [MOTIF Reasoning Spine](https://github.com/the-static-collective/MOTIF/blob/020f96b9501cd015fe940af4ff9b0c4ff0c9873b/motif/reason_spine.py). To rerun, put that trusted checkout on PYTHONPATH and set COMPOST_TEST_MOTIF=1 before running the test suite. Without it, only that optional integration check is skipped. No network lookup or owner-side change is required.
+
+This version implements the first part of the second pass above. It does not run recovered code, verify current outcomes, infer definitive abandonment or automatically combine projects.

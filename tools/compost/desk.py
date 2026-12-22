@@ -45,6 +45,12 @@ def serve(db,root):
                     value=c.stats(db)
                 elif op=='search':
                     value=c.search(db,**a)
+                elif op=='dig':
+                    value=c.digestion.discover(db,**a)
+                elif op=='trail':
+                    value=c.digestion.trail(db,**a)
+                elif op=='motif':
+                    value=c.digestion.motif_case(db,**a)
                 elif op=='detail':
                     value=c.detail(db,**a,visit=True)
                 elif op=='related':

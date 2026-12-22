@@ -1,4 +1,14 @@
-# Static Compost 001
+# Static Compost 002
+
+## Follow the fix
+
+Already used 001? Keep the same private store and choose **Open my private desk**. The new views read existing tables and work without a new import. All original packs and saved cards still work. For first use, see the Windows steps below.
+
+1. Try **the separate demo**. Change **Least seen first** to **Feedback trails**. Open the radio result. The proposed rotation and the reply share a branch. The alternate suggestion about release year is absent. Select the code button to recover just the function.
+2. In a real archive, enter a project name. The three new views match across a whole thread, so a terse reply can surface through the original problem. Clear tag and voice filters for the broadest view. Each result is one occurrence. Repeated backups can show repeated observations.
+3. **Feedback trails** finds likely human reports and labels them positive, negative, mixed or unclear. These are English phrase matches. They can misread jokes, quotes or unrelated feedback. **Trace this reply** walks back along parent pointers to the nearest earlier request or problem. A trail includes up to 24 visible turns within 128 nodes, previews of 600 characters, and up to 16 code links per step. Hidden human or assistant turns stop the walk. A preceding response is a candidate, never proof of what was tried.
+4. **Unanswered ideas** finds idea-tagged leaves without a child node in that snapshot. The work could have continued elsewhere. **Project history** lists visible message occurrences in matching threads, newest timestamps first. Undated ties use local occurrence order. Select **current** to exclude off-path and unknown branches.
+5. **Copy MOTIF case** creates a case for the selected human feedback and its preceding assistant response. It includes fingerprints, a tentative historical signal and two proposed checks. No conversation prose is copied. The clipboard is outside Compost and may be synced by your operating system. The full trail remains private. Nothing is automatically sent to MOTIF.
 
 A private, offline workbench for recovering things worth using twice. Try the synthetic demo first or start with the original export. No package downloads, account, GPU, language model or API key required.
 

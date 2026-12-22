@@ -1,4 +1,4 @@
-"""Static Compost 001 • offline archive, search, and selected portable cards."""
+"""Static Compost 002 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -10,6 +10,7 @@ import sys
 import time
 from pathlib import Path
 import sources as src
+import digestion
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -358,6 +359,14 @@ def main():
         a.add_argument('--occurrence',type=int,default=0)
         if op=='save':
             a.add_argument('--note',default='')
+    d=sub.add_parser('dig')
+    d.add_argument('mode',choices=['feedback','loose','history'])
+    d.add_argument('q',nargs='?',default='')
+    d.add_argument('--limit',type=int,default=25)
+    d.add_argument('--offset',type=int,default=0)
+    d.add_argument('--branch',choices=['current','alternate','unknown'],default='')
+    for name in ('trail','motif'):
+        sub.add_parser(name).add_argument('occurrence',type=int)
     args=parser.parse_args()
     root=args.store.expanduser().resolve()
     op=args.cmd
@@ -371,6 +380,12 @@ def main():
     try:
         if op=='import':
             result=ingest(db,args.path)
+        elif op=='dig':
+            result=digestion.discover(db,args.mode,args.q,args.limit,args.offset,args.branch)
+        elif op=='trail':
+            result=digestion.trail(db,args.occurrence)
+        elif op=='motif':
+            result=digestion.motif_case(db,args.occurrence)
         elif op=='stats':
             result=stats(db)
         elif op=='find':

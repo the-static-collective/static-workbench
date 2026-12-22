@@ -35,16 +35,23 @@ async function metrics(){
   }
 }
 function item(r,parent){
-  const b=button('',()=>openCard(r.id,r.occurrence),parent,'item'+(active===r.id?' active':''));
-  b.dataset.card=r.id;
+  const b=button('',()=>openCard(r.id,r.occurrence),parent,'item'+(active===r.occurrence?' active':''));
+  b.dataset.card=r.occurrence;
+  if(['history','feedback','loose'].includes($('order').value)){
+    const dt=typeof r.stamp==='number'?new Date(r.stamp*1000).toLocaleDateString():'Undated';
+    el('div',dt+' · '+r.branch+' · occurrence '+r.occurrence,'dim',b);
+  }
   el('small',(r.saved?'★  ':'')+(r.lang||r.tags.join(' · '))+'   /   '+r.role,'eyebrow',b);
   el('b',r.title,'',b);el('p',r.preview,'',b);
 }
 async function refresh(){
   const v=++revision;
-  const rows=await api('search',{q:$('q').value,tag:label,role:$('role').value,branch:$('branch').value,order:$('order').value,limit:page+1,offset});
+  const order=$('order').value;
+  const dig=['history','feedback','loose'].includes(order);
+  const params={q:$('q').value,tag:label,role:$('role').value,branch:$('branch').value,limit:page+1,offset};
+  const rows=dig?await api('dig',{...params,mode:order}):await api('search',{...params,order});
   if(v!==revision)return;
-  $('heading').textContent=($('order').value==='saved'?'Saved':'Discovery')+'   /   '+(rows.length?fmt(offset+1)+'–'+fmt(offset+Math.min(rows.length,page)):'0');
+  $('heading').textContent=$('order').selectedOptions[0].textContent+'   /   '+(rows.length?fmt(offset+1)+'–'+fmt(offset+Math.min(rows.length,page)):'0');
   $('prev').disabled=!offset;$('next').disabled=rows.length<=page;
   $('results').replaceChildren();
   if(!rows.length)el('p','No matches. Try fewer words or clear a filter.','dim',$('results'));
@@ -61,8 +68,8 @@ async function openCard(i,occ){
   const v=++opening;
   const d=await api('detail',{i,occ});
   if(v!==opening)return;
-  active=i;
-  document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('active',Number(b.dataset.card)===i));
+  active=d.source.occurrence;
+  document.querySelectorAll('#results button').forEach(b=>b.classList.toggle('active',Number(b.dataset.card)===active));
   const article=$('reader'),s=d.source;
   article.replaceChildren();article.scrollTop=0;
   button('↑ Back to list',()=>$('list').scrollIntoView(),article,'back');
@@ -79,7 +86,7 @@ async function openCard(i,occ){
   async function change(selected){
     await api('save',{i,occ:s.occurrence,note:note.value,selected});
     d.saved=selected;d.pick=selected?s.occurrence:null;
-    controls();await metrics();await refresh();
+    controls();if(s.complete)button('Trace this reply',showTrail,actions);await metrics();await refresh();
   }
   function controls(){
     actions.replaceChildren();
@@ -95,6 +102,37 @@ async function openCard(i,occ){
     },actions,'gold');
   }
   controls();
+  const trailBox=el('div',null,'',article);
+  async function showTrail(){
+    const trace=await api('trail',{occ:s.occurrence});
+    trailBox.replaceChildren();
+    el('h3','Path to this reply','section',trailBox);
+    el('p','One branch · '+trace.boundary+' · Suggested labels only. Review each message.','dim',trailBox);
+    for(const step of trace.steps){
+      const group=el('div',null,'section',trailBox);
+      el('small',[step.stage,step.signal,step.role].filter(Boolean).join(' / '),'eyebrow',group);
+      el('p',step.preview,'excerpt',group);
+      const links=el('div',null,'action',group);
+      if(step.occurrence!==s.occurrence)button('Read message',()=>openCard(step.id,step.occurrence),links);
+      for(const snippet of step.code)button('Code · '+(snippet.lang||'text'),()=>openCard(snippet.id,snippet.occurrence),links);
+    }
+    if(trace.steps.at(-1)?.reply_to){
+      button('Copy MOTIF case',async()=>{
+        const data=await api('motif',{occ:s.occurrence});
+        const body=JSON.stringify(data,null,2);
+        try{
+          await navigator.clipboard.writeText(body);
+          notice('MOTIF case copied. It contains fingerprints and a tentative outcome. No conversation text.');
+        }catch{
+          el('pre',body,'',trailBox);
+        }
+      },trailBox,'green');
+    }
+  }
+  if(s.complete){
+    button('Trace this reply',showTrail,actions);
+    if($('order').value==='feedback')showTrail();
+  }
   const side=el('div',null,'',article);
   el('hr',null,'',article);
   el('small','Thread & origin','',article);
