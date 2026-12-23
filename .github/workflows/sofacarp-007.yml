@@ -1,0 +1,17 @@
+name: SOFACARP 007
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/sofacarp-006.py
+      - run: python scripts/sofacarp-007.py > packet.json
+      - run: python vendor/free_graph/fg.py validate packet.json
