@@ -1,0 +1,28 @@
+name: PHI GENESIS 015
+on:
+  push:
+    branches: [experiment/phi-genesis-015-carpossibility]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: the-static-collective/GRAFT
+          ref: 5023b594b0daa4f0328d01643a7f258b71f60bb9
+          path: graft-source
+          persist-credentials: false
+      - run: node tools/phi_genesis/graft_014.mjs graft-source/src/missing-operator-forge-029.mjs > graft.json
+      - run: python3 tools/phi_genesis/cultivate_015.py graft.json > cultivation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carpossibility
+          path: |
+            graft.json
+            cultivation.json
