@@ -1,0 +1,14 @@
+name: SOFACARP 009
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sofacarp-009.py > memory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phi-memory
+          path: memory.json
