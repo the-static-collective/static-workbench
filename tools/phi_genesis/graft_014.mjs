@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+const path=process.argv[2], bytes=readFileSync(path);
+assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),'3ce0366a26b927a63cf22f0e99a70e4f3db89258');
+const {cultivate,digest,casesForSyntheticGraph}=await import(pathToFileURL(path));
+const body={schema:'motif.missing-operator.v0',scope:'CLOSED_SYNTHETIC_REWRITE_ONLY',status:'PROVEN_UNREACHABLE_UNDER_ORIGINAL_FIXED_VERBS',original_source_commit:'5ee9207f04af2826750863526af7f92b31ef8578',proof:{invariant:'NO_ORIGINAL_VERB_ADDS_REQUESTED_PREDICATE',exact_predicate_absent_from_start:true,all_original_effects_exclude_predicate:true},permission_to_propose_local_code:true,permission_to_deploy:false,permission_to_contact:false,requested_goal:['inspected','bike1'],requested_target_type:'bike'};
+const gap={...body,content_sha256:digest(body)};
+const result=await cultivate(gap,casesForSyntheticGraph());
+assert.equal(result.status,'HELD_GENERATED_OPERATOR_FAMILY');
+assert.deepEqual(result.selected.guard_contract,['broken','permits']);
+const {execute}=await import('data:text/javascript;base64,'+Buffer.from(result.selected.source).toString('base64'));
+const roles={owner:'A',actor:'B',target:'C'}, world=[['person','A'],['person','B'],['bike','C'],['broken','C']];
+assert.equal(execute({roles,world}).status,'HOLD_GUARD');
+assert.deepEqual(execute({roles,world:[...world,['permits','A','B','C']]}).added,['inspected','C']);
+console.log(JSON.stringify({schema:'phi.graft-witness/1',source_commit:'5023b594b0daa4f0328d01643a7f258b71f60bb9',gap_basis:'AUTHORED_SYNTHETIC',result,authority:'NONE'},null,2));
