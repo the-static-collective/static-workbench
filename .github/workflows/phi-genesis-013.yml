@@ -1,0 +1,10 @@
+name: PHI GENESIS 013
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/phi_genesis/metamorphosis_013.py
