@@ -1,0 +1,19 @@
+name: SOFACARP 008
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/sofacarp-008.py > phi-school.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phi-school
+          path: phi-school.json
