@@ -87,6 +87,8 @@ def main():
         digest=hashlib.sha256(json.dumps(inventory(BASE)['manifest'],sort_keys=True).encode()).hexdigest()
         note='Seed '+plan['id'][:16]+' adapter trial '+digest[:16]+'. '+', '.join(
             x['test']+' '+x['status'] for x in results)+'. Self-reported. See the project for fixtures.'
+        if 'grove' in plan:
+            note='Living Grove '+plan['grove']+'. '+note
         print(json.dumps(dict(schema='static.discovery/1',consumer='workbench',
                               refs=[plan['sources'][0]['ref']],note=note)))
     else:

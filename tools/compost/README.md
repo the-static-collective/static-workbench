@@ -1,4 +1,10 @@
-# Static Compost 009
+# Static Compost 010
+
+## Send an idea out and bring a test back
+
+[Living Grove](LIVING-GROVE.md) sends one chosen excerpt to Idea Grove's
+Composer and Playtable. Try the fictional pocket jukebox, inspect its local
+experiment, and choose whether to keep the result beside the original idea.
 
 ## Get from a question to one local action
 

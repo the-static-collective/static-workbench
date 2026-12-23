@@ -1,4 +1,4 @@
-"""Static Compost 009 • offline archive, search, and selected portable cards."""
+"""Static Compost 010 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json
@@ -18,6 +18,7 @@ import catalog
 import archaeology
 import germination
 import seed_factory
+import grove
 
 DEFAULT = Path.home() / 'Static-Compost-Private'
 RULES = {
@@ -444,6 +445,17 @@ def main():
     factory.add_argument('--motif',action='store_true',help='Run the trusted local Reasoning Spine')
     factory.add_argument('--preview',action='store_true')
     factory.add_argument('--expected',help='Require this exact preview fingerprint')
+    graft=sub.add_parser('grove',help='Send one selected excerpt out and bring one reviewed trial back')
+    crossing=graft.add_subparsers(dest='crossing',required=True)
+    crossing.add_parser('brief').add_argument('occurrence',type=int)
+    plant=crossing.add_parser('plant')
+    plant.add_argument('brief',type=Path)
+    plant.add_argument('--need',dest='needs',action='append')
+    plant.add_argument('--motif',action='store_true',help='Run the trusted local Reasoning Spine')
+    plant.add_argument('--expected',help='Create only when the preview ID matches')
+    returning=crossing.add_parser('return')
+    returning.add_argument('brief',type=Path)
+    returning.add_argument('trial',type=Path)
     sub.add_parser('feeds')
     sub.add_parser('history').add_argument('revision',type=int)
     sub.add_parser('lineage').add_argument('occurrence',type=int)
@@ -499,6 +511,14 @@ def main():
             result=intake.register(db,args.kind,args.path,config)
         elif op=='seed':
             result=seed_factory.build(db,root,int(args.idea),**options)
+        elif op=='grove':
+            if args.crossing=='brief':
+                result=grove.brief(db,args.occurrence)
+            elif args.crossing=='plant':
+                result=grove.plant(db,root,grove.load(args.brief),args.needs,args.expected,
+                                   native=args.motif)
+            else:
+                result=grove.receive(db,grove.load(args.brief),grove.load(args.trial))
         elif op=='germinate':
             result=germination.scan(db,int(args.seed) if args.seed else None,**options)
         elif op=='archaeology':

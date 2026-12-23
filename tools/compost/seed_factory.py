@@ -104,7 +104,7 @@ def _source(db,citation,number):
     return record,raw
 
 
-def prepare(db,item,scope,native=False):
+def prepare(db,item,scope,native=False,*,grove=None):
     if not item['requirements']:
         raise ValueError('Choose at least one need before building a project.')
     files={}
@@ -160,6 +160,8 @@ def prepare(db,item,scope,native=False):
     plan=dict(schema='static.seed/1',scope=scope,baseline=item['baseline'],sources=records,parts=parts,
               questions=questions,next_test=item['next_test'],adapter='jukebox' if demo else 'pending',
               verification='unverified',execution='NONE')
+    if grove is not None:
+        plan['grove']=grove
     case=motif_case(cases)
     files['motif-case.json']=encode(case)
     if native:
@@ -236,11 +238,11 @@ def deliver(root,prepared,preview=False,expected=None):
     return dict(summary,directory=str(target))
 
 
-def build(db,root,occ,needs=None,since='',preview=False,expected=None,native=False):
+def build(db,root,occ,needs=None,since='',preview=False,expected=None,native=False,*,grove=None):
     if type(occ)!=int or occ<1:
         raise ValueError('Select one dated idea.')
     item=germination.scan(db,occ,needs=needs,since=since)['items'][0]
-    return deliver(root,prepare(db,item,'archive',native),preview,expected)
+    return deliver(root,prepare(db,item,'archive',native,grove=grove),preview,expected)
 
 
 def build_pack(folder,root,card,needs=None,since='',preview=False,expected=None,native=False):
