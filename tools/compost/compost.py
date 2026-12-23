@@ -1,4 +1,4 @@
-"""Static Compost 008 • offline archive, search, and selected portable cards."""
+"""Static Compost 009 • offline archive, search, and selected portable cards."""
 import argparse
 import collections
 import json

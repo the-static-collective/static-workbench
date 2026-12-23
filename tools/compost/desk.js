@@ -301,29 +301,89 @@ function showAnswer(result,box){
   },box,'gold');
 }
 let asking=0;
+function clearAnswer(){
+  asking++;$('answers').replaceChildren();
+  const local=$('localAction');local.replaceChildren();local.hidden=true;
+}
+function localStep(action,req){
+  const box=$('localAction');box.hidden=false;
+  const card=el('section',null,'pair',box);
+  el('h2','What you can use','',card);
+  if(action.status==='missing'||action.status==='ready'){
+    const source=el('a','Workbench source','',card);
+    source.href='https://github.com/the-static-collective/static-workbench/blob/9a077ba1daee5cceb14e95b5673997109661bb88/static_workbench/web/living-lexicon.js';
+    source.target='_blank';source.rel='noopener noreferrer';
+  }
+  if(action.status!=='ready'){
+    el('p',action.status==='missing'?'The local checker is missing or does not match. Reopen a complete Compost checkout to try it.':
+      action.status==='blocked'?'This browser cannot run the local folder check.':
+      'No checked local action for this question.','dim',card);
+    return;
+  }
+  el('h3','Find exact copies of photos','',card);
+  el('p','Checks file bytes, not visual similarity. Nothing is changed, deleted or uploaded.','dim',card);
+  const label=el('label','Choose a folder','',card);
+  const picker=el('input',null,'',label);
+  picker.type='file';picker.multiple=true;picker.setAttribute('webkitdirectory','');
+  const status=el('p',null,'dim',card);status.setAttribute('role','status');
+  const out=el('div',null,'',card);
+  const run=button('Find exact copies',async()=>{
+    const files=Array.from(picker.files);
+    if(!files.length||run.disabled||req!==asking)return;
+    run.disabled=true;picker.disabled=true;out.replaceChildren();
+    status.textContent='Checking selected photos locally…';
+    try{
+      const result=await window.CompostActionShelf.scan(action,window.LivingLexicon,files,globalThis.crypto?.subtle);
+      if(req!==asking)return;
+      status.textContent=result.checked+' photo file(s) checked; '+result.groups.length+' identical group(s).';
+      for(const paths of result.groups){
+        const list=el('ul',null,'',out);
+        for(const path of paths)el('li',path,'',list);
+      }
+    }catch(e){if(req===asking)status.textContent=e.message}
+    finally{picker.disabled=false;run.disabled=!picker.files.length}
+  },card,'gold');
+  run.disabled=true;
+  picker.onchange=()=>{out.replaceChildren();status.textContent='';run.disabled=!picker.files.length};
+}
 async function ask(){
-  const req=++asking,box=$('answers');
-  box.replaceChildren();el('p','Searching selected sources…','dim',box);
+  clearAnswer();
+  const req=asking,box=$('answers'),question=$('question').value;
+  const args={consumer:$('consumer').value,question,scope:$('scope').value};
+  const probe=document.createElement('input');
+  const action=window.CompostActionShelf.offer(question,window.LivingLexicon,
+    'webkitdirectory' in probe && !!globalThis.crypto?.subtle);
+  el('p','Searching selected sources…','dim',box);
   try{
-    const result=await api('ask',{consumer:$('consumer').value,question:$('question').value,scope:$('scope').value});
+    let result=await api('ask',args),fallback=false;
     if(asking!==req)return;
-    box.replaceChildren();showAnswer(result,box);
+    if(!result.items.length&&action.status==='ready'){
+      result=await api('ask',{...args,question:'duplicate'});fallback=true;
+    }
+    if(asking!==req)return;
+    box.replaceChildren();
+    el('small',fallback?'What we know · related archive search: duplicate':'What we know','eyebrow',box);
+    showAnswer(result,box);
   }catch(e){
     if(asking===req)box.textContent=e.message;
   }
+  if(asking===req&&question.trim())localStep(action,req);
 }
 $('askOpen').onclick=()=>{$('askPanel').hidden=false;$('question').focus();$('askPanel').scrollIntoView({block:'start'})};
-$('askClose').onclick=()=>{$('askPanel').hidden=true};
+$('askClose').onclick=()=>{$('askPanel').hidden=true;clearAnswer()};
 $('askGo').onclick=ask;
 $('question').onkeydown=e=>{if(e.key==='Enter')ask()};
-for(const [target,label,q] of [['terminal','Previous fixes','resume'],['motif','Compare ideas','checkpoint'],['humkin','Verse + refrain','neglected'],['workbench','Revisit an idea','resume'],['library','Reading draft','']]){
+$('question').oninput=clearAnswer;
+for(const [target,label,q] of [['auto','Find exact photo copies','I think I’ve got the same photos in here twice.'],
+  ['terminal','Previous fixes','resume'],['motif','Compare ideas','checkpoint'],['humkin','Verse + refrain','neglected'],
+  ['workbench','Revisit an idea','resume'],['library','Reading draft','']]){
   button(label,()=>{$('consumer').value=target;$('question').value=q;ask()},$('examples'));
 }
 button('Recent discoveries',async()=>{
-  const req=++asking,rows=await api('returns');
-  if(req===asking){$('answers').replaceChildren();renderReturns(rows,$('answers'))}
+  clearAnswer();const req=asking,rows=await api('returns');
+  if(req===asking)renderReturns(rows,$('answers'));
 },$('examples'));
-for(const name of ['consumer','scope'])$(name).onchange=()=>{asking++;$('answers').replaceChildren()};
+for(const name of ['consumer','scope'])$(name).onchange=clearAnswer;
 
 let feedRequest=0;
 async function sourceEvents(op,params){

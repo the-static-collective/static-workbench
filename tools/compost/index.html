@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Static Compost · Private desk</title>
-<link rel="stylesheet" href="desk.css"><script defer src="desk.js"></script>
+<link rel="stylesheet" href="desk.css"><script defer src="local-living-lexicon.js"></script><script defer src="action-shelf.js"></script><script defer src="desk.js"></script>
 <header><div class="brand">
 <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#e6b469"/><path d="M8 32Q24 22 40 32M12 36Q24 29 36 36M24 28V18" stroke="#183e34" stroke-width="2.4"/><path d="M24 21Q10 22 11 11Q23 10 24 21M24 18Q24 6 37 7Q38 18 24 18" fill="#183e34"/></svg>
 <div><small>STATIC COLLECTIVE &nbsp; / &nbsp; 008</small><h1>Compost</h1></div></div>
@@ -35,7 +35,7 @@
 <div id="events"></div>
 </section>
 <section id="askPanel" hidden>
-<div class="row"><small>Circulation / 008</small><button id="askClose">Close</button></div>
+<div class="row"><small>Circulation / 009</small><button id="askClose">Close</button></div>
 <div class="line">
 <input id="question" aria-label="Question" maxlength="500" placeholder="Have we solved interrupted uploads before?">
 <select id="consumer" aria-label="Consumer">
@@ -49,6 +49,7 @@
 <p class="dim">Choose a view and leave the question blank to browse. All queries stay on this computer.</p>
 <div class="action" id="examples"></div>
 <div id="answers"></div>
+<div id="localAction" hidden></div>
 </section>
 <section class="filters">
 <div class="line"><input id="q" type="search" placeholder="Search words in a message or title…" aria-label="Search"><select id="role" aria-label="Author"><option value="">All voices</option><option value="user">You</option><option value="assistant">Assistant</option><option value="note">Notes</option></select><select id="branch" aria-label="Branch"><option value="">All branches</option><option>current</option><option>alternate</option><option>unknown</option></select>

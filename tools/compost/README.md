@@ -1,4 +1,22 @@
-# Static Compost 008
+# Static Compost 009
+
+## Get from a question to one local action
+
+In **Ask Compost**, choose **Find exact photo copies** or ask “I think I’ve
+got the same photos in here twice.” **What we know** looks in the chosen
+archive or saved-card scope; it can be empty. **What you can use** offers
+**Choose a folder → Find exact copies** only when the pinned Workbench
+tool is present and the browser can run the check. Similarity, deletion
+and other operations are not supported. Choosing a folder does not run
+the check; click **Find exact copies** to read it explicitly.
+
+The shelf reuses the unchanged [Living Lexicon owner code](https://github.com/the-static-collective/static-workbench/blob/9a077ba1daee5cceb14e95b5673997109661bb88/static_workbench/web/living-lexicon.js).
+The desk checks the local copy before serving it; the archive cannot
+register or authorize a tool. The browser reads selected photo-file bytes
+only after the second click. Results are relative paths in the current
+tab, not an archive write, upload, or automatic follow-up. The existing
+file-count and input-size limits of Living Lexicon apply. No full import
+or model is required to try the local action.
 
 ## Turn a lead into an experiment
 

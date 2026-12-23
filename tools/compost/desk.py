@@ -6,11 +6,15 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler,HTTPServer
 from pathlib import Path
 import compost as c
+from action_shelf import checked_lexicon
 
 def serve(db,root):
     token=secrets.token_urlsafe(32)
     here=Path(__file__).parent
     assets={'/':('index.html','text/html'),'/desk.css':('desk.css','text/css'),'/desk.js':('desk.js','text/javascript')}
+    assets['/action-shelf.js']=('action-shelf.js','text/javascript')
+    # Serve the same bytes we checked. A stale or missing copy cannot offer actions.
+    owner=checked_lexicon(here/'vendor'/'living-lexicon.js')
     class Handler(BaseHTTPRequestHandler):
         timeout=5
         def log_message(self,*a):
@@ -28,7 +32,11 @@ def serve(db,root):
             self.end_headers()
             self.wfile.write(data)
         def do_GET(self):
-            if self.headers.get('Host')!=host or self.path not in assets:
+            if self.headers.get('Host')!=host:
+                return self.reply({},code=404)
+            if self.path=='/local-living-lexicon.js':
+                return self.reply(owner,'text/javascript') if owner is not None else self.reply({},code=404)
+            if self.path not in assets:
                 return self.reply({},code=404)
             name,mime=assets[self.path]
             self.reply((here/name).read_bytes(),mime)
