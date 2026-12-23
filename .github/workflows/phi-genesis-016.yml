@@ -1,0 +1,17 @@
+name: PHI GENESIS 016
+on:
+  push:
+    branches: [experiment/phi-genesis-016-carpillary-bloom]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bloom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/phi_genesis/bloom_016.py > bloom.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bloom
+          path: bloom.json
