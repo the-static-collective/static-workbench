@@ -1,0 +1,60 @@
+{
+  "schema": "carpkey.locksmith-task/v1",
+  "id": "affine-ordinary",
+  "kind": "arithmetic",
+  "capability": "stem.compose",
+  "failure": "NO_RECIPE",
+  "program": {
+    "schema": "carpstem.program/v1",
+    "inputs": [
+      "int"
+    ],
+    "tokens": [
+      "arg0",
+      {
+        "int": 3
+      },
+      "mul",
+      {
+        "int": 2
+      },
+      "add"
+    ]
+  },
+  "examples": [
+    {
+      "values": [
+        0
+      ],
+      "expected": 2
+    },
+    {
+      "values": [
+        2
+      ],
+      "expected": 8
+    },
+    {
+      "values": [
+        5
+      ],
+      "expected": 17
+    }
+  ],
+  "challenges": [
+    {
+      "values": [
+        7
+      ],
+      "expected": 23
+    },
+    {
+      "values": [
+        11
+      ],
+      "expected": 35
+    }
+  ],
+  "origin": "11111111111111111111111111111111",
+  "recipient": "22222222222222222222222222222222"
+}

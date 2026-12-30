@@ -1,0 +1,57 @@
+{
+  "schema": "carpkey.clean-source-witness/v1",
+  "scope": "local synthetic cold restoration from separate exact private donor archives",
+  "base_commit": "53db559bbc510ad1003a0f8330d1673dcd04d7a0",
+  "runtime": {
+    "python": "3.12.16",
+    "node": "24.24.0",
+    "cc": "GCC 14.2.0"
+  },
+  "restoration_controls": 5,
+  "001": {
+    "summary": {
+      "locks": 5,
+      "narrow_or_bounded_pass": 4,
+      "negative_controls": 11,
+      "partial_host_pass": 1,
+      "physical_or_production_actions": 0
+    },
+    "native_tests": {
+      "CANNON TEACHME": 2,
+      "Deep Glean": 5,
+      "GRAFT": 12,
+      "reLATTE custody": 4
+    },
+    "socket_negative_control": "EPERM"
+  },
+  "002": {
+    "summary": {
+      "baseline_probes": 9,
+      "baseline_solved": 5,
+      "controls": 10,
+      "future_tasks": 5,
+      "guild_state": "REVIEW",
+      "learned_probes": 5,
+      "learned_solved": 5,
+      "real_world_acceptance": false,
+      "saved_probes": 4,
+      "time_comparison_not_claimed": true,
+      "training_frozen": true,
+      "training_tasks": 3,
+      "travel_five_keys": true
+    },
+    "native_tests": {
+      "MOTIF": 14,
+      "Recomposer": 24
+    },
+    "socket_negative_control": "EPERM"
+  },
+  "nonclaims": [
+    "not independent adoption",
+    "not full sandbox",
+    "not a standalone reproduction without the private donor objects",
+    "GitHub CI not run locally",
+    "not deployed",
+    "no live data or private payloads committed"
+  ]
+}

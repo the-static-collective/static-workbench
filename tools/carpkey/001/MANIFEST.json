@@ -1,0 +1,698 @@
+{
+  "atlas_sha256": "9e0fc905e160d899d68855de6d041789504fd3247243b08f021f21f9633999f0",
+  "authority": "none",
+  "groups": {
+    "apple": {
+      "archive_sha256": "511d947f04394e5161b2cd3ed584b0b5bdc427d7861c9458ba0a7c79b1f864fb",
+      "files": [
+        {
+          "bytes": 253,
+          "path": "CULTIVATION-PINS.json",
+          "sha256": "37dea8300f18f0e9bb4621de2a8e76a7a57531ca14517e29f4628d7bccf4e3a1"
+        },
+        {
+          "bytes": 6484,
+          "path": "README.md",
+          "sha256": "5fd2c7cb425102be97bd71d59e132ba0d5a188c85e349c0145e833599105a2ed"
+        },
+        {
+          "bytes": 3314,
+          "path": "REHEARSAL.json",
+          "sha256": "d3023fe2678bb79b7f0f8c953cd3c9977aa49c9408d627898cbb98868d6acf8e"
+        },
+        {
+          "bytes": 123,
+          "path": "REHEARSE.cmd",
+          "sha256": "c5b4f6775df29f84475adff6cf40effcd8416ef2aa7ca0eb57e5239d6cf77610"
+        },
+        {
+          "bytes": 117,
+          "path": "START-THREE-GARDENS.cmd",
+          "sha256": "6caf9f4aefb0ccd89b6eccbdd285cd8309d8aa8a941e7b56e8c896d97fa194e0"
+        },
+        {
+          "bytes": 7064,
+          "path": "ancestor003/README.md",
+          "sha256": "53b3cb873218b970f48406b070cb397ca1d5778d809088ec7c5e3be9cba4eb04"
+        },
+        {
+          "bytes": 2996,
+          "path": "ancestor003/SEED-MANIFEST.json",
+          "sha256": "bc89dc22bafdf06fa7c474e2c201a48dd4b7370c3b327a8346dffc52337f558b"
+        },
+        {
+          "bytes": 1552,
+          "path": "ancestor003/TEST-RECEIPT.txt",
+          "sha256": "947b5a749d1404a2817c5c117db1162e710b82a49eaa990567e4e9d6cd96a486"
+        },
+        {
+          "bytes": 4474,
+          "path": "ancestor003/parent/README.md",
+          "sha256": "6ea910c236d523c736495cb6ff996b7cfbe9d655c50e8aac1a8e857521976a66"
+        },
+        {
+          "bytes": 2567,
+          "path": "ancestor003/parent/SOURCE-PINS.json",
+          "sha256": "cc9f5821a15d3cbe1d83a16faa7a59290e7e65c60777a880ed97b141c30e3027"
+        },
+        {
+          "bytes": 3006,
+          "path": "ancestor003/parent/TEST-RECEIPT.txt",
+          "sha256": "13addf0bddbddc5dd4616a75554a97c9e1414ae291423d068f9b2ec94d388f59"
+        },
+        {
+          "bytes": 925,
+          "path": "ancestor003/parent/launch.py",
+          "sha256": "0503e51ffafbe4b4c7af636ac7f2418686ff4629bbe45452b57989503c4598b2"
+        },
+        {
+          "bytes": 4461,
+          "path": "ancestor003/parent/operator/ORIGIN.md",
+          "sha256": "6a74c1b16737c39be268acbea81b5269583c2bf558bb802444f9d0fbcbca5f68"
+        },
+        {
+          "bytes": 6124,
+          "path": "ancestor003/parent/operator/almanac.py",
+          "sha256": "3f1068e03e524dbdba06a37e046da12d8fc7847a92087f88a83dbb90bc527ecf"
+        },
+        {
+          "bytes": 5521,
+          "path": "ancestor003/parent/operator/festival.py",
+          "sha256": "c4986dec60726ce7a09474346ca0190a4be8fe4b32ba7b0a1117498c9df09075"
+        },
+        {
+          "bytes": 5669,
+          "path": "ancestor003/parent/operator/festival_server.py",
+          "sha256": "31409e012dd6ca453991fdc9b787f0f0b71305c00f24fdc8bda452015c78aec8"
+        },
+        {
+          "bytes": 10192,
+          "path": "ancestor003/parent/operator/server.py",
+          "sha256": "a1228eb545dcd47f7c0a6fc03bec4c086348dd787a00895f5b6ef5fcb7f92b27"
+        },
+        {
+          "bytes": 2637,
+          "path": "ancestor003/parent/operator/test_almanac.py",
+          "sha256": "27d0d75cecf6874083268e5b09f97de04eb6fb8e08155f1db078d54ed0166073"
+        },
+        {
+          "bytes": 3149,
+          "path": "ancestor003/parent/operator/test_festival.py",
+          "sha256": "6d1ebbbad87d8aa0dbdb3d6ef54e181a65f467a0dd7bd6847f6d7ef1ac1ce0c6"
+        },
+        {
+          "bytes": 1657,
+          "path": "ancestor003/parent/publish.py",
+          "sha256": "23cda46306f84d0a04443e5bcfe6b5f948de90593bc1ced5db4be4cf00193021"
+        },
+        {
+          "bytes": 3762,
+          "path": "ancestor003/parent/receiver/ORIGIN.md",
+          "sha256": "98323276fec1d5a2c8969aea0ff37fb76a20b07370b3dad8e84e2e8b81b0ea48"
+        },
+        {
+          "bytes": 3065,
+          "path": "ancestor003/parent/receiver/editions.py",
+          "sha256": "f19e208f57c34cab5ce552da3a407551ea811764ba885cc3fc00fe3c8af178f0"
+        },
+        {
+          "bytes": 5972,
+          "path": "ancestor003/parent/receiver/exchange_format.py",
+          "sha256": "c4976dd0bc914a746e9ed3b9e30450e161194600605c930e5e7421145974dec0"
+        },
+        {
+          "bytes": 2855,
+          "path": "ancestor003/parent/receiver/field_server.py",
+          "sha256": "b8460ee43047fda3300249555e8acbc59813d699f43066ee6803a40e071721b1"
+        },
+        {
+          "bytes": 552,
+          "path": "ancestor003/parent/receiver/library/field-note.txt",
+          "sha256": "c41f5b325928bdef1709b356d4c9e92fd55c95823818348fd074499bbe1303cb"
+        },
+        {
+          "bytes": 274836,
+          "path": "ancestor003/parent/receiver/media/dawn.m4a",
+          "sha256": "28da390c5ac0c6dbf912c18bb50ef95345b229f1e51a1d1ce7df52df31c358d7"
+        },
+        {
+          "bytes": 274824,
+          "path": "ancestor003/parent/receiver/media/dusk.m4a",
+          "sha256": "41e73469b846eaa077761cb5f5edb846ef98b97717ed418d6d69f045e34b26d0"
+        },
+        {
+          "bytes": 4997,
+          "path": "ancestor003/parent/receiver/server.py",
+          "sha256": "29f608a3d0e17ab01e42181e076d5f69b8c9d60e6c5a43d37dd1164510a31975"
+        },
+        {
+          "bytes": 357,
+          "path": "ancestor003/parent/receiver/station.json",
+          "sha256": "45eee2031c1a20757fc2043643a3181cd0f4104074b06504373d447c0579dc37"
+        },
+        {
+          "bytes": 2439,
+          "path": "ancestor003/parent/receiver/tests/test_station.py",
+          "sha256": "e31a2e243c475b865fa09d6447a1b79905d58e82e9a6c7f83e326f9cf49d32e5"
+        },
+        {
+          "bytes": 5525,
+          "path": "ancestor003/parent/receiver/web/index.html",
+          "sha256": "8f03c8e178fd300f6cf8a364586b2f7dd4fc61e51e11aa5a9583814e533d252f"
+        },
+        {
+          "bytes": 2239,
+          "path": "ancestor003/parent/receiver/world_receiver.py",
+          "sha256": "7eb7202bea56c48f743e28698c224b33c622e5d5fe9a518186b13d6ee2d5200b"
+        },
+        {
+          "bytes": 5027,
+          "path": "ancestor003/parent/tests/test_field.py",
+          "sha256": "5fc84e1298b56d81191429a5538b292ca49b828fb98423120f2324385d04b81b"
+        },
+        {
+          "bytes": 7851,
+          "path": "ancestor003/tests/test_worlds.py",
+          "sha256": "198e56d76bb36be140c627214201d8fcf770225d01d817af33138b008728adf2"
+        },
+        {
+          "bytes": 11358,
+          "path": "ancestor003/world.py",
+          "sha256": "f2688defb1a2c22d4e1d8301289da40c8b28f2e84b6ae40674114d0d6cf171a0"
+        },
+        {
+          "bytes": 987,
+          "path": "ancestor003-tests-result.txt",
+          "sha256": "936ee763cea48e915c81ac3d4a321ea4b667d6673213bdfe88bf3c73d5c0ad13"
+        },
+        {
+          "bytes": 13579,
+          "path": "cultivate.py",
+          "sha256": "cab1cf3ef45082fddb731d738baeefc8dfa694f7ee8be3dabdaa3e64d66e3e62"
+        },
+        {
+          "bytes": 7750,
+          "path": "desk.py",
+          "sha256": "3c920962ff91886ce3cbe7c0cd5ae4cde9823df00f626b9bafacd1953f5c3004"
+        },
+        {
+          "bytes": 4107,
+          "path": "garden.py",
+          "sha256": "8ed996f7b2a0c106fcf6b50bd3255e37986621543f6f14de0e94fedafa194325"
+        },
+        {
+          "bytes": 5652,
+          "path": "rehearse.py",
+          "sha256": "18de4e53943aade72a8b183e5adf27e9ddc926864310405dce2231df7f117180"
+        },
+        {
+          "bytes": 2083,
+          "path": "start.py",
+          "sha256": "493acf722d49c49e213e7a3cf36464f5968005dc9c844a63aff36fdc33283ec4"
+        },
+        {
+          "bytes": 5234,
+          "path": "tests/test_cultivate.py",
+          "sha256": "82e114994aa1d62307d9250629c454a92f06b584173a5aee01e71591751e045b"
+        },
+        {
+          "bytes": 1541,
+          "path": "tests/test_desk.py",
+          "sha256": "30a43c1fb8c43d349cae60b105c50e5384e07993cd7740e7ec163faded530165"
+        },
+        {
+          "bytes": 2110,
+          "path": "tests-result.txt",
+          "sha256": "9934e138fb98e64145237cf916ebfaa5132edeaa4e8790ad8064ac617a087ade"
+        }
+      ],
+      "review": "exact earlier private archive; no new Git claim"
+    },
+    "cannon": {
+      "branch": "experiment/cannon-094-graft-new-grammar-review",
+      "commit": "03f8c012b3d6eb48ed821a2be25aa5fd6a48970c",
+      "files": [
+        {
+          "bytes": 9666,
+          "git_blob": "bf544f446f30a48eb485f9c30dbe999883ec1c43",
+          "path": "experiments/cannon-094/verify.mjs",
+          "sha256": "3d7826e14a27bb541b0342ef2e01e0bebc275cd6286ee285442b7c457ca979ae"
+        },
+        {
+          "bytes": 2063,
+          "git_blob": "07ffef6e28aa0cc3361e64e488a2c4d9be3436db",
+          "path": "experiments/cannon-094/README.md",
+          "sha256": "6cc8568aacf889d73b7c8824bbafde4bc305d7bca9b2d76d2442da185226cda2"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/CANNON",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "capillary": {
+      "branch": "experiment/capillary-007-phyllotaxis",
+      "commit": "9d3d854df5b8e297b663576b103fbc1a4fbe9fb4",
+      "files": [
+        {
+          "bytes": 47,
+          "git_blob": "83e895445db0f04f0fc54005d33e6d89d11cf53b",
+          "path": "static_workbench/__init__.py",
+          "sha256": "5dbe484833b36c1a99232df14bebcb44d8a219abab9f2ddf6b881485ee9cf26b"
+        },
+        {
+          "bytes": 4361,
+          "git_blob": "00ab73148cebd04306f786aa6fbb6673f546a53b",
+          "path": "static_workbench/capillary.py",
+          "sha256": "3df33c69a0d8987be177b4589e69e74502a74e306c11f819fbd0f893c4c08723"
+        },
+        {
+          "bytes": 4513,
+          "git_blob": "75407dd2c292dcf4bde7a54758babe62d27a0891",
+          "path": "static_workbench/capillary_teachme.py",
+          "sha256": "cb6e12ba7f22cb6c8c76b2140eabe442769caea76e6c1061322e3cd13df97ceb"
+        },
+        {
+          "bytes": 2557,
+          "git_blob": "ed347a03649a0397286036ad833c90e1ae7f704b",
+          "path": "static_workbench/capillary_gap.py",
+          "sha256": "6ff80f26600104c701d91816705f16ead580064b785db1400ae03883fd594851"
+        },
+        {
+          "bytes": 997,
+          "git_blob": "6ff1f97e051a7c1d3d07b2538df2e4235ddf6dc9",
+          "path": "docs/capillary-001.md",
+          "sha256": "58f550377ff5394d0195ce134410d53323c7f23f807bc845fe36601fa078232b"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/static-workbench",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "graft": {
+      "branch": "graft/030-visual-transition-grammar",
+      "commit": "0347c492c5e517788c0cbd87ee6f57aef3ce2a81",
+      "files": [
+        {
+          "bytes": 8763,
+          "git_blob": "6a3731deaa6c715e5d32ffdcd36004cf01d54cdf",
+          "path": "src/visual-grammar-030.mjs",
+          "sha256": "dcbf1b9450d363e617aaec8e16e2a559162df1b89c05e3c2527c528c2dbba740"
+        },
+        {
+          "bytes": 4424,
+          "git_blob": "80399d8f4a947a57e738feb490b5951906d9c01d",
+          "path": "test/visual-grammar-030.test.mjs",
+          "sha256": "eed1e1f523d6bd71722a18ed76a95b4820663ef794c91e93e1aa0c59ca373c5a"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/GRAFT",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "human": {
+      "branch": "feature/human-terminal-living-lexicon-20261219",
+      "commit": "ef102e8a2739ccffec4c87cba95cbc9b53672cde",
+      "files": [
+        {
+          "bytes": 1682,
+          "git_blob": "af47fceacb17cdebd7d3401fac60ec9aae6de985",
+          "path": "TEACHME.json",
+          "sha256": "7a39612a02b03df6ffaecabf6660cb34a63fcf92c51c86d954212f82bf9463fd"
+        },
+        {
+          "bytes": 10768,
+          "git_blob": "b9dbaaf981bf2f71cde97d5308759efa423d6b43",
+          "path": "static_workbench/web/living-lexicon.js",
+          "sha256": "35823f8a162b752ffb52b033267199593d84f229ac218e65d4cfc0db91f05f24"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/static-workbench",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "jcs": {
+      "files": [
+        {
+          "bytes": 1092,
+          "path": "node_modules/json-canonicalize/LICENSE.md",
+          "sha256": "975bb5a2743ef419a6b3493186c1d05551db8bf8a1935c7c02a7d8b04b4f5dbe"
+        },
+        {
+          "bytes": 10782,
+          "path": "node_modules/json-canonicalize/README.md",
+          "sha256": "347c31d2521148a159373bd44be3a598aac42aac215eb04ae2a9a1fb8e66d9d9"
+        },
+        {
+          "bytes": 2614,
+          "path": "node_modules/json-canonicalize/dist/index.d.mts",
+          "sha256": "9aaeb9946cb2d61e56a336437198d6df6ad56d2be326dffc31ffe08c7dcf45a0"
+        },
+        {
+          "bytes": 2614,
+          "path": "node_modules/json-canonicalize/dist/index.d.ts",
+          "sha256": "9aaeb9946cb2d61e56a336437198d6df6ad56d2be326dffc31ffe08c7dcf45a0"
+        },
+        {
+          "bytes": 5038,
+          "path": "node_modules/json-canonicalize/dist/index.js",
+          "sha256": "c0312b1ec7bb7938532e1022fb216494983c0cdea7a458fbe24a45041e473c2c"
+        },
+        {
+          "bytes": 10570,
+          "path": "node_modules/json-canonicalize/dist/index.js.map",
+          "sha256": "ba463f90eef330e60bb16df016614b76bc7037d4bd6f11c078179543ce3a9bfb"
+        },
+        {
+          "bytes": 3968,
+          "path": "node_modules/json-canonicalize/dist/index.mjs",
+          "sha256": "413ee0b6d6d6e9f65ea0f9d80becadd6ff2204c3e951e9a5aa9f7aed2020f771"
+        },
+        {
+          "bytes": 10376,
+          "path": "node_modules/json-canonicalize/dist/index.mjs.map",
+          "sha256": "1c032c27a62b3c791a1b423ee7875a73e9b9feebc7aa4b58033dfa222b258c78"
+        },
+        {
+          "bytes": 2510,
+          "path": "node_modules/json-canonicalize/package.json",
+          "sha256": "fc562205b87e1f7a76197449fcff858933a5f2513a8c30aad49a09d27a33d023"
+        }
+      ],
+      "license": "MIT, included",
+      "npm_integrity": "sha512-xEzkTucfHhDooWOSMOvrlll9oTk6/mXZIerF2DFWA2chHZsnc2zrmAKjVOyDbSYHr0e3Djx9F89nZ3U2Bn+lSw==",
+      "package": "json-canonicalize@3.0.1",
+      "tarball_sha256": "6c922400d52bd998558fe43483e9f2f6866f80c76cd2b4717503db773dad5c5a"
+    },
+    "relatte": {
+      "branch": "experiment/spawn-026-deep-glean-discovery",
+      "commit": "133b597e7b018006d0da68a781f9d4f59e40867d",
+      "files": [
+        {
+          "bytes": 5192,
+          "git_blob": "900d4143b43ccb0f7a0acfdcaf1bdbcdb44b7a0f",
+          "path": "src/bridge-review.ts",
+          "sha256": "2e58f55d2c59a131a37d08c5cf45aeb681f8023f65a914823a4eb8eba705a287"
+        },
+        {
+          "bytes": 3772,
+          "git_blob": "5c891f9fed0ef0b32e5e5b307a63e81bacd87923",
+          "path": "src/canonical.ts",
+          "sha256": "b6d24d216b4b58da105f3f776021b34fd4ed73984dae676f776b070e477c35b3"
+        },
+        {
+          "bytes": 13339,
+          "git_blob": "86e7f5243b630c198f440ec44dd53f51ce313434",
+          "path": "src/checkpoint.ts",
+          "sha256": "668d2533140ef9f7169ef0d8b791aac3bcdcbd17bef32c9f8ea5f4c641fe13a1"
+        },
+        {
+          "bytes": 9036,
+          "git_blob": "006a6cdb6cf9c48edf10150f542b549dbf712564",
+          "path": "src/com5.ts",
+          "sha256": "7635b0e65815aa1c0accb4d7fad3e8229075a6ca7616a1e4c9241e361ab44e60"
+        },
+        {
+          "bytes": 1911,
+          "git_blob": "145436b5333cea0d71c76e26eec7931002ee1809",
+          "path": "src/commuter-store.ts",
+          "sha256": "955c11e652689ad3812f89e0faf7d772c8c361b21240d22c01196a92b38e59aa"
+        },
+        {
+          "bytes": 9653,
+          "git_blob": "e9f03fd46b58326ded437edf5fb7c1d300226dd3",
+          "path": "src/commuter.ts",
+          "sha256": "a2637620f1db7a0c25f0067342270ffb0446309f12059041df48ba543498a758"
+        },
+        {
+          "bytes": 14190,
+          "git_blob": "bfcd2a1d87cf6d21440ab57ff263152aa6e8ee07",
+          "path": "src/descendant.ts",
+          "sha256": "b1ce08290653f036c40c15bcd701a729f980dfdbaa4de58af94257c51783e6e7"
+        },
+        {
+          "bytes": 14389,
+          "git_blob": "1758926a28abeb0603e5d9eab982ec43d195d3c2",
+          "path": "src/ecology.ts",
+          "sha256": "ce3c5a1a731c255ae32b46fd4c7c9b06a1af3b11249fdb9d7f3cbc4b7d9bcaed"
+        },
+        {
+          "bytes": 9639,
+          "git_blob": "14f1e96a4c05e79108245e30193054d920186178",
+          "path": "src/evidence-transit.ts",
+          "sha256": "6dbfa7bbc797a7dca6250274247ebc16336f1c76e2ba8d5650f4b89a5609e308"
+        },
+        {
+          "bytes": 13397,
+          "git_blob": "cdb5596a23474db68f410e99dde93759900116f8",
+          "path": "src/field.ts",
+          "sha256": "91108bf334a2b0fb147a437d9a1725997bbc6959f07b5209024f609d6d4cd815"
+        },
+        {
+          "bytes": 694,
+          "git_blob": "7cad28b52d5decb419bfd12a9b01aa544dd8faa7",
+          "path": "src/index.ts",
+          "sha256": "6d1c816dd6b79b264c5e644e2a64dd4e243e923d0a818f32247f45675ff1d790"
+        },
+        {
+          "bytes": 6136,
+          "git_blob": "fc8473ddff47ae2804444db643518875c176c61a",
+          "path": "src/material-delivery.ts",
+          "sha256": "89411a08f75046979541bd03245a01918c457e9de77f36921b6a0fc440ce7e72"
+        },
+        {
+          "bytes": 17184,
+          "git_blob": "4830c7418ca8c1d2466d2d1df2f652f1f8984a89",
+          "path": "src/mirror.ts",
+          "sha256": "983f913d5c0a6632bf05f21cae3f4558fe710dde64fd2f707e95f42a57fa623a"
+        },
+        {
+          "bytes": 14431,
+          "git_blob": "2c400ce6b37685469b7f824eabfbf4ca795cf4a7",
+          "path": "src/moment.ts",
+          "sha256": "b6b0c904e870c23b6f375e3ee716d410a740d50982425e33770164e7dab7d9f9"
+        },
+        {
+          "bytes": 10842,
+          "git_blob": "788c33358104b29e235e06196d88329d50d4b306",
+          "path": "src/mortality.ts",
+          "sha256": "73547ed6fe274413493889fd3038df9abdc894edca7bb5c68ff4941420fb6b9f"
+        },
+        {
+          "bytes": 5284,
+          "git_blob": "cc3c65b1d4dc6c6db97f2e57816703535dd2c6ce",
+          "path": "src/night-shift-evidence-source.ts",
+          "sha256": "321c0dfdb2646bb3836c7fba910dae2310f06fb2045aaa0b0e55d12e3e5ad896"
+        },
+        {
+          "bytes": 7812,
+          "git_blob": "f53e3b8bb2cb2770ad6803ed0ff4287b103ae0ca",
+          "path": "src/organ.ts",
+          "sha256": "68852816caf77f4f612616b0785f1a3852af054c842832a9ea62e3c22db93c2f"
+        },
+        {
+          "bytes": 6008,
+          "git_blob": "7fe1d3825e2ba1b558164abc521f98681c74e260",
+          "path": "src/planz-return.ts",
+          "sha256": "b1f819ade5e99185734e7c2799f7929c786aaf7826ce57057bd57f63655d8fd4"
+        },
+        {
+          "bytes": 10126,
+          "git_blob": "e19bc01c5ee20fe1d76265af50f725618035934a",
+          "path": "src/porch.ts",
+          "sha256": "7d6b257fa5d8ec17511aa5c533655726a15ca003e37b4153e2efd4c3fc8221a0"
+        },
+        {
+          "bytes": 12305,
+          "git_blob": "6c20ef51bbfe8d56b27d281c418efd4875541803",
+          "path": "src/possibility.ts",
+          "sha256": "f880d54080e3702da37b6b7364d754ca909d48c7ee692846eb52a13aa89cb179"
+        },
+        {
+          "bytes": 13498,
+          "git_blob": "f861f9011d68995b9d214e8335cea973e691390d",
+          "path": "src/protocol.ts",
+          "sha256": "856b2c9da5403c204e64c35899a50b9ec9efaacf9a65a1464eca9cfcb40ffb31"
+        },
+        {
+          "bytes": 32557,
+          "git_blob": "67d95ca3120e75b6a2adc1293a174c3a44f362f9",
+          "path": "src/pulse.ts",
+          "sha256": "e7f0efbdaf88d868a1fcee2689874c8843fe902b32a4d61f40807f4746e3a4f0"
+        },
+        {
+          "bytes": 28841,
+          "git_blob": "8efb28c815dad6cf469cba11686b4c61a56c16e4",
+          "path": "src/receiver.ts",
+          "sha256": "3d1f2d0892d92531bcfc9bd63b09aedccf4615af1419c20f9c689994c26dc92f"
+        },
+        {
+          "bytes": 9730,
+          "git_blob": "c459106d60f0760dd065bf1d158834b8cab20238",
+          "path": "src/roundtrip.ts",
+          "sha256": "7e5df83407212aad4f9cf58540a48b07e7c7f22b32f2c95d9c148850d4cd05e9"
+        },
+        {
+          "bytes": 5885,
+          "git_blob": "b86d41f5efbf8316f396ee8feb6fe0684eef503b",
+          "path": "src/sovereign.ts",
+          "sha256": "647953a82b2c09c8d4ee76e20726e9e370718758a36718b39f3a41fc4b259890"
+        },
+        {
+          "bytes": 9324,
+          "git_blob": "34ccc3081b6a3cf3f188fb24623f4ac48707b5cf",
+          "path": "src/transport.ts",
+          "sha256": "e46defe349a2a0fdf5c702da6706ef984090c4580aa70a17bf88181590d6db10"
+        },
+        {
+          "bytes": 512,
+          "git_blob": "c7051d1766e451a13341be5c219d1a4cab06cffc",
+          "path": "package.json",
+          "sha256": "ce6e7aa1cec28c911105a83fdded04b4c33672872ed49cbe3d8e8d04b7a520d8"
+        },
+        {
+          "bytes": 7580,
+          "git_blob": "500a1dda16ac8829b25d6a12e9e79b077343b7ce",
+          "path": "test/material-custody.test.ts",
+          "sha256": "979230f4668dfb4db5a784ef9fe33971115f5f3c47bda8d4d6dc8042ab6ba90a"
+        },
+        {
+          "bytes": 7995,
+          "git_blob": "25da416f796f63c36ab045f84f1b3dd4bfff5374",
+          "path": "experiments/lantern-commons-014/provider_inventory_026.mjs",
+          "sha256": "9e4a8e8920661a0b72878f8b1b53dd3e1e9e96035c8ca7ed70fe9e5092e5ac91"
+        },
+        {
+          "bytes": 3615,
+          "git_blob": "f4d8ed6c834db4b87f23966acc30ba40de88deca",
+          "path": "experiments/lantern-commons-014/test_provider_inventory_026.mjs",
+          "sha256": "abcfca7193942da53ed88580d56d49b014c7d66da7b3fccb688dc415d3823995"
+        },
+        {
+          "bytes": 387,
+          "git_blob": "03b2d5834b2d3cc842854932008a3e5fdabd83f0",
+          "path": "experiments/lantern-commons-014/SPAWN_026.md",
+          "sha256": "7630c27fb95db814216f052ea82b7809a1a8a9e99278c688c01513ad5f9ce8da"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/reLATTE",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "stem": {
+      "branch": "experiment/carpstem-003-guest-organ",
+      "commit": "906518c0f90fc1d4006284b47ccf943e72093623",
+      "files": [
+        {
+          "bytes": 2866,
+          "git_blob": "d2f20063768d04762ca758637c34b1599228b977",
+          "path": "carpstem/tissue/fabricator.py",
+          "sha256": "e8c76573582f1e0865f8edfa6c9dea42aad7793b16ff2ee9cbded33d633fe1f0"
+        },
+        {
+          "bytes": 1790,
+          "git_blob": "361398aacbea436c24fda1c210cfe7c196016c81",
+          "path": "carpstem/tissue/grammar.py",
+          "sha256": "7bb53065d942c1b1d7bf1611a4358df690082d4f6f3c835323718960ced09278"
+        },
+        {
+          "bytes": 2200,
+          "git_blob": "761adeeefd058675b626b30bc220cd2ff2b1eb56",
+          "path": "carpstem/tissue/interpreter.py",
+          "sha256": "d21ec6063ccf82b69aef00970f6667f7e915da2bcc8f18e5bfe985fb47b9ea46"
+        },
+        {
+          "bytes": 743,
+          "git_blob": "86dbf9715961ea2a8e14be6cf8c041f6d6d4da08",
+          "path": "carpstem/tissue/manifest.json",
+          "sha256": "5eb0021a65eb3593a05c52a0fdfcc08ef69e936278e833d4b5d14960a0889a16"
+        },
+        {
+          "bytes": 1867,
+          "git_blob": "5898cc8b9a2c6cb78dc7cb95c03e0a1407b55665",
+          "path": "carpcrater/vendor/loadout/bind.py",
+          "sha256": "35bd1103935c418414792ae6784aff004e7e1f0bfd9eec490ff80628e84544e0"
+        },
+        {
+          "bytes": 364,
+          "git_blob": "a76d0dfd178efc1bbc1d44c3208faddc365b54c5",
+          "path": "carpcrater/vendor/loadout/canonical.py",
+          "sha256": "e70aa7dc380667f3718976c28d5f811a1bd41b72c08d34db1cf7780a52069512"
+        },
+        {
+          "bytes": 293,
+          "git_blob": "095bb9a84e8c703f8633904bc3687d9519eec726",
+          "path": "carpcrater/vendor/loadout/fence.py",
+          "sha256": "612eb85a3d6fd8ddee31255c9be5e7a30082b9c6963b83b104b70a082165c221"
+        },
+        {
+          "bytes": 364,
+          "git_blob": "23b7b6e600f49200ef5d91812a1037f285e70c4e",
+          "path": "carpcrater/vendor/loadout/reach.py",
+          "sha256": "c24b23f4b0402483408e98cffa540269efef947e3c73025e9673a13f810c2ab1"
+        },
+        {
+          "bytes": 9773,
+          "git_blob": "cd07b54cabe8dad21ec1d762d50aef9adbd906c6",
+          "path": "scripts/carpstem-002.py",
+          "sha256": "d0a874b136439712d1aaf15b7eabd019001d7931a82c3f4c5aba2789c083c524"
+        },
+        {
+          "bytes": 2855,
+          "git_blob": "cff542689e07f8d4dbfbb3746cd1d6d4f5211ea7",
+          "path": "scripts/carpstem-differentiate.py",
+          "sha256": "0405524275d8998e23ca2c9edfef6624095337350567b208973aafaaaf1ed35b"
+        },
+        {
+          "bytes": 5824,
+          "git_blob": "79d5d3bfb992c613a29025e5e01f65bdfd89065c",
+          "path": "docs/CarpStem-002.md",
+          "sha256": "c26b680b16b0d7bc3d16261ade18d84ed16f4b8a9eeb02dcb56bcb85f8938a59"
+        },
+        {
+          "bytes": 5795,
+          "git_blob": "cd7deedf70cab9a178ea64db79adba9307fbff32",
+          "path": "docs/CarpStem-003.md",
+          "sha256": "749d8227f1f882870682f1909c6d5b8e2bacd6f087c0c99e6b50567689b81002"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/static-os",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    },
+    "teach": {
+      "branch": "feature/useme-teachme-001",
+      "commit": "6338361a6e4d02396f7b0830ece4b3aab8ccf5a7",
+      "files": [
+        {
+          "bytes": 2256,
+          "git_blob": "de8322b0676b7f983bf339472f95c42728d9ddc5",
+          "path": "TEACHME.json",
+          "sha256": "e2bed0b953d816180b76bfebba041ae93d8792ccfcbb125eb4b8de241473a994"
+        },
+        {
+          "bytes": 3617,
+          "git_blob": "ca9eb1fddbc1e95e7c9f2864ed14328aebe47ad3",
+          "path": "USEME.md",
+          "sha256": "973ffbc2f82ea77c2be91afa3f4b3d991ab54c8fe8e766812c618829e830c397"
+        },
+        {
+          "bytes": 7332,
+          "git_blob": "259fe9fdd2d48b527ea1533c09e05ff4025b5ac8",
+          "path": "scripts/teachme.cjs",
+          "sha256": "6a30352a1f73a036f7570936fb62fec3cdc7211ec3712a21380082ca2c8481fd"
+        },
+        {
+          "bytes": 2864,
+          "git_blob": "01a410d63bdd2e0c0b93a39d19bf28cd66546676",
+          "path": "tests/teachme.test.cjs",
+          "sha256": "51df021530034913391d3161195778ab515fbcbadf91c83d831217de675c5a7b"
+        }
+      ],
+      "license": "owner source; local private kit, redistribution not assessed",
+      "repository": "the-static-collective/CANNON",
+      "review": "native CANNON-094 checkSource replayed against exact git tree"
+    }
+  },
+  "radar_sha256": "dff3cab1b7683c3f1cd8440610efeca4ea1e201e35a4525a7a409f6d8611fcd7",
+  "schema": "carpkey.shelf/v1"
+}
