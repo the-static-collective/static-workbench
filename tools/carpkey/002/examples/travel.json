@@ -1,0 +1,76 @@
+{
+  "schema": "carpkey.locksmith-task/v1",
+  "id": "travel-example",
+  "kind": "travel",
+  "capability": "stem.compose",
+  "failure": "NO_RECIPE",
+  "program": {
+    "schema": "carpstem.program/v1",
+    "inputs": [
+      "int"
+    ],
+    "tokens": [
+      "arg0",
+      {
+        "int": 9
+      },
+      "sub",
+      {
+        "int": 0
+      },
+      "max",
+      {
+        "int": 13
+      },
+      "min"
+    ]
+  },
+  "examples": [
+    {
+      "values": [
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        9
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        12
+      ],
+      "expected": 3
+    },
+    {
+      "values": [
+        27
+      ],
+      "expected": 13
+    }
+  ],
+  "challenges": [
+    {
+      "values": [
+        10
+      ],
+      "expected": 1
+    },
+    {
+      "values": [
+        22
+      ],
+      "expected": 13
+    },
+    {
+      "values": [
+        29
+      ],
+      "expected": 13
+    }
+  ],
+  "origin": "11111111111111111111111111111111",
+  "recipient": "22222222222222222222222222222222"
+}

@@ -1,0 +1,76 @@
+{
+  "schema": "carpkey.locksmith-task/v1",
+  "id": "train-clamp",
+  "kind": "arithmetic",
+  "capability": "stem.compose",
+  "failure": "NO_RECIPE",
+  "program": {
+    "schema": "carpstem.program/v1",
+    "inputs": [
+      "int"
+    ],
+    "tokens": [
+      "arg0",
+      {
+        "int": 4
+      },
+      "sub",
+      {
+        "int": 0
+      },
+      "max",
+      {
+        "int": 12
+      },
+      "min"
+    ]
+  },
+  "examples": [
+    {
+      "values": [
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        4
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        7
+      ],
+      "expected": 3
+    },
+    {
+      "values": [
+        21
+      ],
+      "expected": 12
+    }
+  ],
+  "challenges": [
+    {
+      "values": [
+        5
+      ],
+      "expected": 1
+    },
+    {
+      "values": [
+        16
+      ],
+      "expected": 12
+    },
+    {
+      "values": [
+        23
+      ],
+      "expected": 12
+    }
+  ],
+  "origin": "11111111111111111111111111111111",
+  "recipient": "22222222222222222222222222222222"
+}

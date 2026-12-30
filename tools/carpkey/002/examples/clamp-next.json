@@ -1,0 +1,76 @@
+{
+  "schema": "carpkey.locksmith-task/v1",
+  "id": "next-clamp",
+  "kind": "arithmetic",
+  "capability": "stem.compose",
+  "failure": "NO_RECIPE",
+  "program": {
+    "schema": "carpstem.program/v1",
+    "inputs": [
+      "int"
+    ],
+    "tokens": [
+      "arg0",
+      {
+        "int": 7
+      },
+      "sub",
+      {
+        "int": 0
+      },
+      "max",
+      {
+        "int": 15
+      },
+      "min"
+    ]
+  },
+  "examples": [
+    {
+      "values": [
+        0
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        7
+      ],
+      "expected": 0
+    },
+    {
+      "values": [
+        10
+      ],
+      "expected": 3
+    },
+    {
+      "values": [
+        27
+      ],
+      "expected": 15
+    }
+  ],
+  "challenges": [
+    {
+      "values": [
+        8
+      ],
+      "expected": 1
+    },
+    {
+      "values": [
+        22
+      ],
+      "expected": 15
+    },
+    {
+      "values": [
+        29
+      ],
+      "expected": 15
+    }
+  ],
+  "origin": "11111111111111111111111111111111",
+  "recipient": "22222222222222222222222222222222"
+}

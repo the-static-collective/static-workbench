@@ -1,0 +1,7 @@
+{
+  "schema": "carpkey.locksmith-task/v1",
+  "id": "missing-source",
+  "kind": "files",
+  "capability": "human-terminal.local-files",
+  "failure": "SOURCE_UNAVAILABLE"
+}

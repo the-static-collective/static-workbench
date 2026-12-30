@@ -1,0 +1,146 @@
+{
+  "schema": "carpkey.source-landing/v1",
+  "files": {
+    "001/ANCHOR.txt": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/ANCHOR.txt",
+      "original_sha256": "2a864893b6108461db68df61075fa9aa748727655181a3b23e1cb20cca595046",
+      "landed_sha256": "2a864893b6108461db68df61075fa9aa748727655181a3b23e1cb20cca595046",
+      "adaptation": "none"
+    },
+    "001/MANIFEST.json": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/MANIFEST.json",
+      "original_sha256": "18a982e349bc62c49233cfe76c7897446bc13cb450a56cf830919cf513574fc9",
+      "landed_sha256": "18a982e349bc62c49233cfe76c7897446bc13cb450a56cf830919cf513574fc9",
+      "adaptation": "none"
+    },
+    "001/bridge.mjs": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/bridge.mjs",
+      "original_sha256": "78d9b770730b6da18be8c9c261a298419cc6a4c849217e80cca6abdab6dce1b8",
+      "landed_sha256": "78d9b770730b6da18be8c9c261a298419cc6a4c849217e80cca6abdab6dce1b8",
+      "adaptation": "none"
+    },
+    "001/examples/challenge.json": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/examples/challenge.json",
+      "original_sha256": "fbcaf72520482a4a89cc594bdea24606fcf55d8b199deb14ba0ed964538727ea",
+      "landed_sha256": "fbcaf72520482a4a89cc594bdea24606fcf55d8b199deb14ba0ed964538727ea",
+      "adaptation": "none"
+    },
+    "001/examples/request.json": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/examples/request.json",
+      "original_sha256": "df41bc587d78bfcb313df939250c2b19612d620ff6eac48412017cd33e1be642",
+      "landed_sha256": "df41bc587d78bfcb313df939250c2b19612d620ff6eac48412017cd33e1be642",
+      "adaptation": "none"
+    },
+    "001/keyring.py": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/keyring.py",
+      "original_sha256": "cee929b286e0add60983a30d7debc7d31319ccc8979513bd81c8e9c48c6272bd",
+      "landed_sha256": "cee929b286e0add60983a30d7debc7d31319ccc8979513bd81c8e9c48c6272bd",
+      "adaptation": "none"
+    },
+    "001/offline-linux.py": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/offline-linux.py",
+      "original_sha256": "01bde36ef6ba33c85196dfa102d412db961b48234277b7723d9c1fc7969f51b7",
+      "landed_sha256": "01bde36ef6ba33c85196dfa102d412db961b48234277b7723d9c1fc7969f51b7",
+      "adaptation": "none"
+    },
+    "001/rehearse.py": {
+      "archive_sha256": "2c66b552f38d3888142577918d57de25ff49f430220539e43792dc22edb5c5ee",
+      "original_member": "CARPKEY-001/rehearse.py",
+      "original_sha256": "523aa76680c0f17740c9928c4d250ec2da3d4f4e3e0dbed36c274667f8e4be0e",
+      "landed_sha256": "bf9cc549616fd853fb79461264af489eabed1fddcd3f203556a760d1a41488f0",
+      "adaptation": "fictional settlement labels"
+    },
+    "002/DONORS.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/DONORS.json",
+      "original_sha256": "faa346b44afd5b1fda5c20fae94e9080bd97cbd58aca44f014fb8814488842e9",
+      "landed_sha256": "faa346b44afd5b1fda5c20fae94e9080bd97cbd58aca44f014fb8814488842e9",
+      "adaptation": "none"
+    },
+    "002/desk.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/desk.py",
+      "original_sha256": "9411834b819974970b717a70875799fffaf8cb1abcf013df4f52c37cff3d6a40",
+      "landed_sha256": "9411834b819974970b717a70875799fffaf8cb1abcf013df4f52c37cff3d6a40",
+      "adaptation": "none"
+    },
+    "002/dispatch.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/dispatch.py",
+      "original_sha256": "d87462ac33489d2073c4c2141d984b308090f4113b904dd90ae4839941d65aff",
+      "landed_sha256": "d87462ac33489d2073c4c2141d984b308090f4113b904dd90ae4839941d65aff",
+      "adaptation": "none"
+    },
+    "002/examples/affine.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/examples/affine.json",
+      "original_sha256": "41803d8ce4e9adf755d9584647527d10f290f4b9730ac1989bcf53ba97281beb",
+      "landed_sha256": "41803d8ce4e9adf755d9584647527d10f290f4b9730ac1989bcf53ba97281beb",
+      "adaptation": "none"
+    },
+    "002/examples/clamp-next.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/examples/clamp-next.json",
+      "original_sha256": "39c635d8ceea154d4c067068b61a3cceb87a296886e9288439d560afe9f579f5",
+      "landed_sha256": "39c635d8ceea154d4c067068b61a3cceb87a296886e9288439d560afe9f579f5",
+      "adaptation": "none"
+    },
+    "002/examples/clamp-training.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/examples/clamp-training.json",
+      "original_sha256": "afb40ebcbef763677466aaa57c8eddf0fe826cf119fa6a2e2d123dc9aa4fd612",
+      "landed_sha256": "afb40ebcbef763677466aaa57c8eddf0fe826cf119fa6a2e2d123dc9aa4fd612",
+      "adaptation": "none"
+    },
+    "002/examples/missing-source.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/examples/missing-source.json",
+      "original_sha256": "b452eb13f5af78d085cdfc538cb896f64dbdf0a0a65828c060b6f2e64b775c28",
+      "landed_sha256": "b452eb13f5af78d085cdfc538cb896f64dbdf0a0a65828c060b6f2e64b775c28",
+      "adaptation": "none"
+    },
+    "002/examples/travel.json": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/examples/travel.json",
+      "original_sha256": "b56127d60bc63ae43c071641ec06ce87c773c6db3d3e8060b6d4585dc28c69c6",
+      "landed_sha256": "b56127d60bc63ae43c071641ec06ce87c773c6db3d3e8060b6d4585dc28c69c6",
+      "adaptation": "none"
+    },
+    "002/guild_return.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/guild_return.py",
+      "original_sha256": "107b5f0a423935015f380f990759f1d505c1d2c41de984108d584566b907abb0",
+      "landed_sha256": "107b5f0a423935015f380f990759f1d505c1d2c41de984108d584566b907abb0",
+      "adaptation": "none"
+    },
+    "002/locksmith.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/locksmith.py",
+      "original_sha256": "777f8a623ee60b89cbeb3da9889d69254063b13e92c551026445a693d38ec821",
+      "landed_sha256": "777f8a623ee60b89cbeb3da9889d69254063b13e92c551026445a693d38ec821",
+      "adaptation": "none"
+    },
+    "002/offline-linux.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/offline-linux.py",
+      "original_sha256": "01bde36ef6ba33c85196dfa102d412db961b48234277b7723d9c1fc7969f51b7",
+      "landed_sha256": "01bde36ef6ba33c85196dfa102d412db961b48234277b7723d9c1fc7969f51b7",
+      "adaptation": "none"
+    },
+    "002/rehearse.py": {
+      "archive_sha256": "5d2c7cca1db129ac6c16374c6e42e17b83362b6e262c669c2213522d406d02cd",
+      "original_member": "CARPKEY-002/rehearse.py",
+      "original_sha256": "1fa0b7ec396d765e2b5fcf2af9ff1f0e7b4a3d3d27d8a68d315aa4dee95173de",
+      "landed_sha256": "1fa0b7ec396d765e2b5fcf2af9ff1f0e7b4a3d3d27d8a68d315aa4dee95173de",
+      "adaptation": "none"
+    }
+  },
+  "authority": "none"
+}
